@@ -80,7 +80,7 @@ class ActivityForm(forms.ModelForm):
         model = Activity
         fields = [
             "title", "description", "price_level", "duration_minutes",
-            "event_date",
+            "event_date", "event_end_date",
             "website", "phone", "email", "hours_note", "transport_note",
         ]
         labels = {
@@ -88,7 +88,8 @@ class ActivityForm(forms.ModelForm):
             "description": _("Beschreibung"),
             "price_level": _("Preis"),
             "duration_minutes": _("Dauer in Minuten"),
-            "event_date": _("Datum (nur bei Events)"),
+            "event_date": _("Startdatum (nur bei Events)"),
+            "event_end_date": _("Enddatum (nur bei Events)"),
             "website": _("Website"),
             "phone": _("Telefonnummer"),
             "email": _("E-Mail-Adresse"),
@@ -97,6 +98,7 @@ class ActivityForm(forms.ModelForm):
         }
         help_texts = {
             "price_level": _("Ungefähr, pro Person."),
+            "event_end_date": _("Dauert der Event nur einen Tag, wähle das gleiche Datum oder lass es leer."),
             "transport_note": _("Die nächsten Bushaltestellen und die Route zeigen wir automatisch an. "
                                 "Schreib hier nur, was man sonst noch wissen muss."),
         }
@@ -110,6 +112,7 @@ class ActivityForm(forms.ModelForm):
                 "placeholder": _("z.B. an Feiertagen geschlossen, im Winter nur bis 17:00"),
             }),
             "event_date": forms.DateInput(attrs={"type": "date"}),
+            "event_end_date": forms.DateInput(attrs={"type": "date"}),
             "price_level": forms.RadioSelect,  # als Knöpfe (siehe add_activity.html)
             "transport_note": forms.Textarea(attrs={
                 "rows": 2,
@@ -359,6 +362,15 @@ class ActivityForm(forms.ModelForm):
             self.add_error("address", _("Bitte wähle eine Adresse aus den Vorschlägen oder klicke auf die Karte."))
         cleaned["opening_hours"] = self.build_opening_hours(cleaned)
 
+        # NEU: Start- und Enddatum. Ohne Enddatum dauert der Event einen Tag (Ende = Start).
+        start, end = cleaned.get("event_date"), cleaned.get("event_end_date")
+        if end and not start:
+            self.add_error("event_date", _("Bitte gib auch ein Startdatum an."))
+        elif start and end and end < start:
+            self.add_error("event_end_date", _("Das Enddatum kann nicht vor dem Startdatum sein."))
+        elif start and not end:
+            cleaned["event_end_date"] = start
+
         # NEU: Foto Pflicht beim Senden (Knopf «Als Entwurf speichern» heisst save_draft)
         if "save_draft" not in self.data:
             delete = set(cleaned.get("delete_photos") or [])
@@ -534,6 +546,12 @@ class ReportForm(forms.ModelForm):
             del self.fields["reason"]
             self.fields["description"].required = True
             self.fields["description"].label = _("Was ist falsch? (z.B. Adresse, Öffnungszeiten, Preis)")
+        elif kind == "hours":
+            # NEU: Öffnungszeiten vorschlagen. Geht als Meldung an den Admin, der sie prüft und einträgt.
+            del self.fields["reason"]
+            self.fields["description"].required = True
+            self.fields["description"].label = _("Öffnungszeiten")
+            self.fields["description"].widget.attrs["placeholder"] = _("z.B. Mo bis Fr 10 bis 22 Uhr, Sa 10 bis 24 Uhr, So geschlossen")
         else:
             self.fields["reason"].choices = [
                 (key, label) for key, label in Report.REASON_CHOICES if key in self.REPORT_REASONS
@@ -541,8 +559,8 @@ class ReportForm(forms.ModelForm):
             self.fields["description"].label = _("Was genau? (freiwillig)")
 
     def save(self, commit=True):
-        if self.kind == "error":
-            self.instance.reason = "error"
+        if self.kind in ("error", "hours"):
+            self.instance.reason = self.kind
         return super().save(commit)
 
 

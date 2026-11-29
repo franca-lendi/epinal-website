@@ -676,6 +676,14 @@ class SearchFilterFavoriteTests(TestCase):
         self.assertIn("Fête foraine", self.titles(date_from="2026-11-01", date_to="2026-11-30"))
         self.assertIn("Patinoire", self.titles(date_from="2026-12-01"))
 
+    def test_date_filter_multi_day_event(self):
+        # NEU: Event über mehrere Tage (20.11. bis 15.12.) erscheint, solange er im Zeitraum noch läuft
+        self.fest.event_end_date = datetime.date(2026, 12, 15)
+        self.fest.save()
+        self.assertIn("Fête foraine", self.titles(date_from="2026-12-01", date_to="2026-12-31"))
+        self.assertNotIn("Fête foraine", self.titles(date_from="2026-12-16"))
+        self.assertNotIn("Fête foraine", self.titles(date_to="2026-11-19"))
+
     def test_combined(self):
         self.assertEqual(self.titles(q="parc", price=0, category=self.park.pk), {"Parc du Château"})
 
@@ -948,6 +956,22 @@ class AnreiseTests(TestCase):
         self.assertNotContains(response, "Golbey")  # über 800 m weit weg
         self.assertContains(response, "travelmode=transit")
         self.assertContains(response, "destination=48.172600%2C6.449500")
+
+    def test_route_by_car_and_maps_label(self):
+        # NEU: Auto-Knopf und gut sichtbarer Hinweis auf Google Maps
+        response = self.client.get(reverse("activity_detail", args=[self.activity.pk]))
+        self.assertContains(response, "travelmode=driving")
+        self.assertContains(response, "Route in Google Maps öffnen")
+
+    def test_transport_note_has_heading(self):
+        self.activity.transport_note = "Grosser Parkplatz"
+        self.activity.save()
+        response = self.client.get(reverse("activity_detail", args=[self.activity.pk]))
+        self.assertContains(response, "Weitere Infos zum Weg")
+
+    def test_no_transport_heading_without_note(self):
+        response = self.client.get(reverse("activity_detail", args=[self.activity.pk]))
+        self.assertNotContains(response, "Weitere Infos zum Weg")
 
     def test_route_without_bus_data(self):
         response = self.client.get(reverse("activity_detail", args=[self.activity.pk]))
@@ -1555,3 +1579,92 @@ class ReviewAfterUploadTests(TestCase):
         activity = Activity.objects.get()
         self.client.force_login(self.ben)
         self.assertEqual(self.client.get(reverse("review_activity", args=[activity.pk])).status_code, 404)
+
+
+@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+class SuggestHoursTests(TestCase):
+    """NEU: Titel «Öffnungszeiten» auch ohne Zeiten, Vorschläge gehen zur Prüfung an den Admin"""
+
+    def setUp(self):
+        self.anna = User.objects.create_user("anna", "anna@test.ch", "geheim12345")
+        self.ben = User.objects.create_user("ben", "ben@test.ch", "geheim12345")
+        self.admin = User.objects.create_user("admin", "admin@test.ch", "geheim12345", is_staff=True)
+        location = Location.objects.create(address="Quai", city="Épinal")
+        self.activity = Activity.objects.create(user=self.anna, location=location, title="Bowling",
+                                                description="x", status="published")
+        self.url = reverse("activity_detail", args=[self.activity.pk])
+
+    def test_title_and_button_without_hours(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, "Noch keine Öffnungszeiten eingetragen.")
+        self.assertContains(response, 'data-bs-target="#loginModal"')  # nicht eingeloggt: zuerst Login
+        self.client.force_login(self.ben)
+        self.assertContains(self.client.get(self.url), 'data-bs-target="#hoursModal"')
+
+    def test_owner_gets_link_to_form(self):
+        self.client.force_login(self.anna)
+        response = self.client.get(self.url)
+        self.assertContains(response, reverse("edit_activity", args=[self.activity.pk]))
+        self.assertNotContains(response, 'data-bs-target="#hoursModal"')
+
+    def test_suggestion_goes_to_admin(self):
+        self.client.force_login(self.ben)
+        self.client.post(reverse("suggest_hours", args=[self.activity.pk]), {"description": "Mo bis Fr 10 bis 22 Uhr"})
+        report = Report.objects.get()
+        self.assertEqual(report.reason, "hours")
+        self.activity.refresh_from_db()
+        self.assertEqual(self.activity.status, "published")  # bleibt online
+        self.assertEqual(self.activity.opening_hours_lines(), [])  # noch nicht eingetragen, erst nach Prüfung
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("moderation"))
+        self.assertContains(response, "Öffnungszeiten vorgeschlagen")
+        self.assertContains(response, "Mo bis Fr 10 bis 22 Uhr")
+
+    def test_empty_suggestion_rejected(self):
+        self.client.force_login(self.ben)
+        self.client.post(reverse("suggest_hours", args=[self.activity.pk]), {"description": ""})
+        self.assertFalse(Report.objects.exists())
+
+    def test_no_button_when_hours_exist(self):
+        self.activity.opening_hours = {"always_open": True}
+        self.activity.save()
+        response = self.client.get(self.url)
+        self.assertNotContains(response, "Noch keine Öffnungszeiten eingetragen.")
+
+
+@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+class EventDatesTests(TestCase):
+    """NEU: Start- und Enddatum bei Events"""
+
+    # Hilfsfunktionen von GuideTests übernehmen (ohne dessen Tests nochmals laufen zu lassen)
+    setUp = GuideTests.setUp
+    make_activity = GuideTests.make_activity
+    form_data = GuideTests.form_data
+
+    def post_event(self, start, end):
+        self.client.force_login(self.anna)
+        data = self.form_data(event_date=start, event_end_date=end)
+        data["photos"] = fake_photo()
+        return self.client.post(reverse("add_activity"), data)
+
+    def test_end_empty_becomes_start(self):
+        self.post_event("2026-12-01", "")
+        activity = Activity.objects.get(title="Patinoire")
+        self.assertEqual(activity.event_end_date, datetime.date(2026, 12, 1))
+
+    def test_end_before_start_rejected(self):
+        response = self.post_event("2026-12-10", "2026-12-01")
+        self.assertContains(response, "Das Enddatum kann nicht vor dem Startdatum sein.")
+        self.assertFalse(Activity.objects.filter(title="Patinoire").exists())
+
+    def test_end_without_start_rejected(self):
+        response = self.post_event("", "2026-12-01")
+        self.assertContains(response, "Bitte gib auch ein Startdatum an.")
+
+    def test_detail_shows_range(self):
+        activity = self.make_activity(self.anna)
+        activity.event_date = datetime.date(2026, 11, 20)
+        activity.event_end_date = datetime.date(2026, 12, 15)
+        activity.save()
+        response = self.client.get(reverse("activity_detail", args=[activity.pk]))
+        self.assertContains(response, "20. November 2026 bis 15. Dezember 2026")

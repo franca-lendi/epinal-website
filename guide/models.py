@@ -100,7 +100,8 @@ class Activity(models.Model):
     description = models.TextField()
     price_level = models.PositiveSmallIntegerField("Preis", choices=PRICE_LEVELS, default=0)
     duration_minutes = models.IntegerField(null=True, blank=True)
-    event_date = models.DateField(null=True, blank=True)
+    event_date = models.DateField(null=True, blank=True)  # bei Events: Startdatum
+    event_end_date = models.DateField(null=True, blank=True)  # NEU: Enddatum (gleich wie Start = eintägig)
     image = models.ImageField(upload_to="activities/", null=True, blank=True)
     # NEU: automatische Übersetzung (DeepL). source_lang = Sprache, in der es geschrieben wurde ("de"/"fr"),
     # die *_tr-Felder enthalten die Übersetzung in die andere Sprache.
@@ -264,6 +265,7 @@ class Report(models.Model):
         ("inappropriate", _("Unangemessen")),
         ("spam", _("Spam")),
         ("error", _("Fehler / falsche Info")),
+        ("hours", _("Öffnungszeiten vorgeschlagen")),  # NEU: jemand schlägt Öffnungszeiten vor, Admin trägt sie ein
         ("other", _("Anderes")),
     ]
 

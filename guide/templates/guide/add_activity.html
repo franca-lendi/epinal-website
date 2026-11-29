@@ -58,7 +58,11 @@
                 {% for error in form.price_level.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
             </div>
             {% include "guide/_field.html" with field=form.duration_minutes %}
-            {% include "guide/_field.html" with field=form.event_date %}
+            <!-- NEU: Start- und Enddatum nebeneinander -->
+            <div class="row g-2">
+                <div class="col-sm-6">{% include "guide/_field.html" with field=form.event_date %}</div>
+                <div class="col-sm-6">{% include "guide/_field.html" with field=form.event_end_date %}</div>
+            </div>
             <!-- NEU: Fotos. Man kann mehrmals auswählen (die Fotos werden gesammelt), mit dem Kreuz entfernen,
                  eines als Titelbild wählen und beim Titelbild den Ausschnitt verschieben. JavaScript unten. -->
             <div class="mb-3">
@@ -460,4 +464,4 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-{% endblock %}
+{% endblock %}

@@ -1955,3 +1955,57 @@ msgstr "« À propos de moi » a été enregistré."
 #: guide/views.py:908
 msgid "Danke für deine Nachricht! Ich melde mich so bald wie möglich."
 msgstr "Merci pour ton message ! Je te réponds dès que possible."
+
+msgid "Auto"
+msgstr "Voiture"
+
+msgid "Route in Google Maps öffnen"
+msgstr "Ouvrir l’itinéraire dans Google Maps"
+
+msgid "Start ist dein Standort."
+msgstr "Le départ est ta position."
+
+msgid "Weitere Infos zum Weg"
+msgstr "Plus d’infos sur le trajet"
+
+msgid "Öffnungszeiten vorgeschlagen"
+msgstr "Horaires proposés"
+
+msgid "Öffnungszeiten hinzufügen"
+msgstr "Ajouter les horaires"
+
+msgid "Noch keine Öffnungszeiten eingetragen."
+msgstr "Pas encore d’horaires indiqués."
+
+msgid ""
+"Kennst du die Öffnungszeiten? Wir prüfen sie und tragen sie danach ein."
+msgstr "Tu connais les horaires ? Nous les vérifions puis nous les ajoutons."
+
+msgid "Danke! Wir prüfen die Öffnungszeiten und tragen sie ein."
+msgstr "Merci ! Nous vérifions les horaires et nous les ajoutons."
+
+msgid "Bitte gib die Öffnungszeiten ein."
+msgstr "Merci d’indiquer les horaires."
+
+msgid "z.B. Mo bis Fr 10 bis 22 Uhr, Sa 10 bis 24 Uhr, So geschlossen"
+msgstr "p. ex. lun. au ven. 10 h à 22 h, sam. 10 h à minuit, dim. fermé"
+
+msgid "Startdatum (nur bei Events)"
+msgstr "Date de début (seulement pour les événements)"
+
+msgid "Enddatum (nur bei Events)"
+msgstr "Date de fin (seulement pour les événements)"
+
+msgid ""
+"Dauert der Event nur einen Tag, wähle das gleiche Datum oder lass es leer."
+msgstr ""
+"Si l’événement ne dure qu’un jour, choisis la même date ou laisse vide."
+
+msgid "Bitte gib auch ein Startdatum an."
+msgstr "Merci d’indiquer aussi une date de début."
+
+msgid "Das Enddatum kann nicht vor dem Startdatum sein."
+msgstr "La date de fin ne peut pas être avant la date de début."
+
+msgid "%(start)s bis %(end)s"
+msgstr "du %(start)s au %(end)s"

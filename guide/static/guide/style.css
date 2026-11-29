@@ -926,3 +926,7 @@ a.profile-stat:hover { border-color: var(--main); }
     font-size: 0.9rem;
     color: var(--muted);
 }
+
+/* NEU: Hinweis über den Routen-Knöpfen, dass Google Maps aufgeht */
+.maps-label { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+.maps-label i { color: var(--main); }

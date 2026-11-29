@@ -36,6 +36,9 @@
                 <div class="mt-1">
                     {% if report.reason == "error" %}
                         <span class="badge text-bg-warning"><i class="bi bi-pencil-square me-1"></i>{% translate "Fehler" %}</span>
+                    {% elif report.reason == "hours" %}
+                        <!-- NEU: vorgeschlagene Öffnungszeiten: mit «Bearbeiten» eintragen, dann «Erledigt» -->
+                        <span class="badge text-bg-info"><i class="bi bi-clock me-1"></i>{% translate "Öffnungszeiten vorgeschlagen" %}</span>
                     {% else %}
                         <span class="badge text-bg-danger"><i class="bi bi-flag me-1"></i>{{ report.get_reason_display }}</span>
                     {% endif %}

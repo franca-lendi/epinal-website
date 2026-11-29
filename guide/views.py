@@ -217,8 +217,12 @@ def activities(request):
     # Events mit Datum erscheinen nur, wenn ihr Datum im gewählten Zeitraum liegt.
     date_from = parse_date(request.GET.get("date_from"))
     date_to = parse_date(request.GET.get("date_to"))
+    # NEU: Events über mehrere Tage: drin, wenn sie bis mindestens date_from dauern (Ende, sonst Start)
     if date_from:
-        activities = activities.filter(Q(event_date__isnull=True) | Q(event_date__gte=date_from))
+        activities = activities.filter(
+            Q(event_date__isnull=True) | Q(event_end_date__gte=date_from)
+            | Q(event_end_date__isnull=True, event_date__gte=date_from)
+        )
     if date_to:
         activities = activities.filter(Q(event_date__isnull=True) | Q(event_date__lte=date_to))
 
@@ -331,6 +335,7 @@ def activity_detail(request, pk):
         # auto_id: damit die zwei Formulare auf derselben Seite verschiedene ids haben
         "report_form": ReportForm(kind="report", auto_id="report_%s"),
         "error_form": ReportForm(kind="error", auto_id="error_%s"),
+        "hours_form": ReportForm(kind="hours", auto_id="hours_%s"),  # NEU: Öffnungszeiten vorschlagen
     })
 
 
@@ -643,6 +648,8 @@ def report_activity(request, pk, kind):
         report.save()
         if kind == "error":
             messages.success(request, _("Danke! Wir prüfen den Fehler und korrigieren ihn."))
+        elif kind == "hours":
+            messages.success(request, _("Danke! Wir prüfen die Öffnungszeiten und tragen sie ein."))
         else:
             # NEU: jede Meldung (unangemessen, Spam, anderes) blendet sofort aus, bis der Admin sie geprüft hat
             activity.status = "review"
@@ -652,6 +659,8 @@ def report_activity(request, pk, kind):
     else:
         if kind == "error":
             messages.error(request, _("Bitte beschreib kurz, was falsch ist."))
+        elif kind == "hours":
+            messages.error(request, _("Bitte gib die Öffnungszeiten ein."))
         else:
             messages.error(request, _("Bitte wähle einen Grund aus."))
     return redirect("activity_detail", pk=activity.pk)

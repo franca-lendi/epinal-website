@@ -22,7 +22,7 @@
 
             <p class="text-muted small mb-0">
                 {% if activity.event_date %}
-                    <i class="bi bi-calendar-event me-1"></i>{{ activity.event_date|date:"j. F" }}<br>
+                    <i class="bi bi-calendar-event me-1"></i>{% if activity.event_end_date and activity.event_end_date != activity.event_date %}{% blocktranslate trimmed with start=activity.event_date|date:"j. F" end=activity.event_end_date|date:"j. F" %}{{ start }} bis {{ end }}{% endblocktranslate %}{% else %}{{ activity.event_date|date:"j. F" }}{% endif %}<br>
                 {% endif %}
 
                 <i class="bi bi-geo-alt me-1"></i>{{ activity.location.city }}{% if activity.distance_text %} · {% blocktranslate trimmed with distance=activity.distance_text %}{{ distance }} entfernt{% endblocktranslate %}{% endif %}<br>

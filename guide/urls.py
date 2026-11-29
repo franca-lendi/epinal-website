@@ -22,6 +22,7 @@ urlpatterns = [
     path("activities/<int:pk>/report/", views.report_activity, {"kind": "report"}, name="report_activity"),
 
     path("activities/<int:pk>/error/", views.report_activity, {"kind": "error"}, name="report_error"),
+    path("activities/<int:pk>/hours/", views.report_activity, {"kind": "hours"}, name="suggest_hours"),  # NEU
 
     # NEU: Bearbeiten und Löschen
     path("activities/<int:pk>/edit/", views.add_activity, name="edit_activity"),

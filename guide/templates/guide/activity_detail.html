@@ -191,7 +191,7 @@
                     <li><i class="bi bi-geo-alt"></i>{{ activity.location }}</li>
                     <li><i class="bi bi-cash-coin"></i>{{ activity.get_price_level_display }}</li>
                     {% if activity.duration_minutes %}<li><i class="bi bi-clock"></i>{% blocktranslate with minutes=activity.duration_minutes %}{{ minutes }} Min.{% endblocktranslate %}</li>{% endif %}
-                    {% if activity.event_date %}<li><i class="bi bi-calendar-event"></i>{{ activity.event_date|date:"l, j. F Y" }}</li>{% endif %}
+                    {% if activity.event_date %}<li><i class="bi bi-calendar-event"></i>{% if activity.event_end_date and activity.event_end_date != activity.event_date %}{% blocktranslate trimmed with start=activity.event_date|date:"j. F Y" end=activity.event_end_date|date:"j. F Y" %}{{ start }} bis {{ end }}{% endblocktranslate %}{% else %}{{ activity.event_date|date:"l, j. F Y" }}{% endif %}</li>{% endif %}
                     {% if activity.website %}<li><i class="bi bi-globe"></i><a href="{{ activity.website }}" target="_blank" rel="noopener">{% translate "Website" %}</a></li>{% endif %}
                     {% if activity.phone %}<li><i class="bi bi-telephone"></i><a href="tel:{{ activity.phone }}">{{ activity.phone }}</a></li>{% endif %}
                     {% if activity.email %}<li><i class="bi bi-envelope"></i><a href="mailto:{{ activity.email }}">{{ activity.email }}</a></li>{% endif %}
@@ -213,6 +213,23 @@
                     {% if activity.hours_note %}
                         <p class="small text-muted mb-0 mt-1">{{ activity.display_hours_note|linebreaksbr }}</p>
                     {% endif %}
+                {% else %}
+                    <!-- NEU: Titel auch ohne Öffnungszeiten, mit Knopf zum Hinzufügen -->
+                    <hr>
+                    <h3 class="h6">{% translate "Öffnungszeiten" %}</h3>
+                    <p class="small text-muted mb-2">{% translate "Noch keine Öffnungszeiten eingetragen." %}</p>
+                    {% if user.is_staff or user == activity.user %}
+                        <!-- eigene Aktivität (oder Admin): direkt im Formular eintragen -->
+                        <a href="{% url 'edit_activity' activity.pk %}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i>{% translate "Öffnungszeiten hinzufügen" %}
+                        </a>
+                    {% elif activity.status == 'published' %}
+                        <!-- alle anderen: Vorschlag, den der Admin prüft (nicht eingeloggt: zuerst Login) -->
+                        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                                data-bs-target="{% if user.is_authenticated %}#hoursModal{% else %}#loginModal{% endif %}">
+                            <i class="bi bi-plus-lg me-1"></i>{% translate "Öffnungszeiten hinzufügen" %}
+                        </button>
+                    {% endif %}
                 {% endif %}
                 {% endwith %}
 
@@ -233,14 +250,16 @@
                     <hr>
                     <h3 class="h6">{% translate "So kommst du hin" %}</h3>
                     {% if route_links %}
+                        <!-- NEU: deutlich zeigen, dass die Knöpfe Google Maps öffnen -->
+                        <div class="maps-label"><i class="bi bi-google me-1"></i>{% translate "Route in Google Maps öffnen" %}</div>
                         <div class="d-flex flex-wrap gap-2">
                             {% for link in route_links %}
                                 <a href="{{ link.url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm rounded-pill">
-                                    <i class="bi {{ link.icon }} me-1"></i>{{ link.label }}
+                                    <i class="bi {{ link.icon }} me-1"></i>{{ link.label }}<i class="bi bi-box-arrow-up-right ms-1 small"></i>
                                 </a>
                             {% endfor %}
                         </div>
-                        <p class="small text-muted mt-1 mb-2">{% translate "Öffnet die Route in Google Maps, Start ist dein Standort." %}</p>
+                        <p class="small text-muted mt-1 mb-2">{% translate "Start ist dein Standort." %}</p>
                     {% endif %}
                     {% if bus_stops %}
                         <ul class="bus-stops list-unstyled mb-1">
@@ -262,6 +281,8 @@
                         <p class="small text-muted mb-2">{% translate "Haltestellen und Linien von Imagine, dem Bus in Épinal." %}</p>
                     {% endif %}
                     {% if activity.transport_note %}
+                        <!-- NEU: eigener Titel, damit die Zusatzinfos nicht versteckt sind -->
+                        <h4 class="h6 mt-3 mb-1">{% translate "Weitere Infos zum Weg" %}</h4>
                         <p class="small mb-0">{{ activity.display_transport_note|linebreaksbr }}</p>
                     {% endif %}
                 {% endif %}
@@ -327,6 +348,28 @@
                 <p class="text-muted small">{% translate "Stimmt etwas nicht? Sag uns, was falsch ist." %}</p>
                 <label for="{{ error_form.description.id_for_label }}" class="form-label">{{ error_form.description.label }}</label>
                 {{ error_form.description }}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Abbrechen" %}</button>
+                <button type="submit" class="btn btn-primary">{% translate "Senden" %}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- NEU: Kästchen: Öffnungszeiten vorschlagen (geht zur Prüfung an den Admin) -->
+<div class="modal fade" id="hoursModal" tabindex="-1" aria-labelledby="hoursModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="post" action="{% url 'suggest_hours' activity.pk %}" class="modal-content">
+            {% csrf_token %}
+            <div class="modal-header">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate "Schliessen" %}"></button>
+                <h5 class="modal-title ms-3" id="hoursModalLabel">{% translate "Öffnungszeiten hinzufügen" %}</h5>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small">{% translate "Kennst du die Öffnungszeiten? Wir prüfen sie und tragen sie danach ein." %}</p>
+                <label for="{{ hours_form.description.id_for_label }}" class="form-label">{{ hours_form.description.label }}</label>
+                {{ hours_form.description }}
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Abbrechen" %}</button>

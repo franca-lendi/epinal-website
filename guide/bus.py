@@ -51,6 +51,7 @@ def route_links(lat, lon):
         ("transit", _("Mit dem Bus"), "bi-bus-front"),
         ("walking", _("Zu Fuss"), "bi-person-walking"),
         ("bicycling", _("Velo"), "bi-bicycle"),
+        ("driving", _("Auto"), "bi-car-front"),  # NEU: Auto, gleich wie Velo
     ):
         query = urlencode({"api": 1, "destination": f"{float(lat):.6f},{float(lon):.6f}", "travelmode": mode})
         links.append({"url": f"https://www.google.com/maps/dir/?{query}", "label": label, "icon": icon})
