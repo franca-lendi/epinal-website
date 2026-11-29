@@ -129,9 +129,9 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     // Texte für JavaScript (übersetzt, escapejs wegen Apostrophen im Französischen)
-    const T_ADDRESS_REQUIRED = "{% autoescape off %}{% filter escapejs %}{% translate "Bitte wähle eine Adresse aus den Vorschlägen oder klicke auf die Karte." %}{% endfilter %}{% endautoescape %}";
-    const T_COVER = "{% autoescape off %}{% filter escapejs %}{% translate "Titelbild" %}{% endfilter %}{% endautoescape %}";
-    const T_PHOTO_REQUIRED = "{% autoescape off %}{% filter escapejs %}{% translate "Bitte füge ein Foto hinzu, damit man sieht, wie es dort aussieht." %}{% endfilter %}{% endautoescape %}";
+    const T_ADDRESS_REQUIRED = "{% autoescape off %}{% filter escapejs %}{% translate 'Bitte wähle eine Adresse aus den Vorschlägen oder klicke auf die Karte.' %}{% endfilter %}{% endautoescape %}";
+    const T_COVER = "{% autoescape off %}{% filter escapejs %}{% translate 'Titelbild' %}{% endfilter %}{% endautoescape %}";
+    const T_PHOTO_REQUIRED = "{% autoescape off %}{% filter escapejs %}{% translate 'Bitte füge ein Foto hinzu, damit man sieht, wie es dort aussieht.' %}{% endfilter %}{% endautoescape %}";
 
     const form = document.getElementById("addForm");
     const step1 = document.getElementById("step1");
@@ -179,8 +179,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const coverEditor = document.getElementById("coverEditor");
     const coverFrame = document.getElementById("coverFrame");
     const coverImg = document.getElementById("coverImg");
-    const T_REMOVE = "{% autoescape off %}{% filter escapejs %}{% translate "Foto entfernen" %}{% endfilter %}{% endautoescape %}";
-    const T_MAKE_COVER = "{% autoescape off %}{% filter escapejs %}{% translate "Als Titelbild" %}{% endfilter %}{% endautoescape %}";
+    const T_REMOVE = "{% autoescape off %}{% filter escapejs %}{% translate 'Foto entfernen' %}{% endfilter %}{% endautoescape %}";
+    const T_MAKE_COVER = "{% autoescape off %}{% filter escapejs %}{% translate 'Als Titelbild' %}{% endfilter %}{% endautoescape %}";
     const savedPosition = positionInput.value || "50% 50%";
     let newFiles = [];        // neu ausgewählte Dateien (der Browser vergisst sonst die erste Auswahl)
     let coverKey = null;      // gewähltes Titelbild: "cover", eine Foto-Nummer oder eine neue Datei

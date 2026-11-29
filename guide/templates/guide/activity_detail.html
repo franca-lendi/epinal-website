@@ -84,13 +84,15 @@
                     </button>
                 {% endif %}
             {% endif %}
-            {% if activity.user == user %}
-                <a href="{% url 'edit_activity' activity.pk %}" class="btn btn-outline-secondary btn-lg"><i class="bi bi-pencil me-1"></i>{% translate "Bearbeiten" %}</a>
-            {% endif %}
             {% if activity.status == 'published' %}
-                <a href="{% url 'review_activity' activity.pk %}" class="btn btn-dark btn-lg rounded-pill px-4">
-                    <i class="bi bi-star me-1"></i>{% if my_rating %}{% translate "Bewertung ändern" %}{% else %}{% translate "Bewerten" %}{% endif %}
+                <!-- NEU: Bewerten grün umrandet mit grünem Stern -->
+                <a href="{% url 'review_activity' activity.pk %}" class="btn btn-outline-main btn-lg rounded-pill px-4">
+                    <i class="bi bi-star-fill me-1"></i>{% if my_rating %}{% translate "Bewertung ändern" %}{% else %}{% translate "Bewerten" %}{% endif %}
                 </a>
+            {% endif %}
+            {% if activity.user == user %}
+                <!-- Bearbeiten ganz rechts -->
+                <a href="{% url 'edit_activity' activity.pk %}" class="btn btn-outline-secondary btn-lg"><i class="bi bi-pencil me-1"></i>{% translate "Bearbeiten" %}</a>
             {% endif %}
         </div>
     </div>
@@ -164,8 +166,8 @@
                 {% for review in reviews %}
                     <article class="review">
                         <div class="d-flex justify-content-between">
-                            <!-- NEU: Name abgekürzt, z.B. fr*** -->
-                            <strong>{{ review.user.username|mask_name }}{% if review.user == user %} <span class="text-muted fw-normal small">{% translate "(du)" %}</span>{% endif %}</strong>
+                            <!-- Name, bei der eigenen Bewertung mit «(du)» -->
+                            <strong>{{ review.user.username }}{% if review.user == user %} <span class="text-muted fw-normal small">{% translate "(du)" %}</span>{% endif %}</strong>
                             <span class="text-muted small">{{ review.created_at|date:"j. F Y" }}</span>
                         </div>
                         <div class="stars">{{ review.rating|stars }}</div>

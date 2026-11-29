@@ -67,11 +67,12 @@ show_status=True (Deine Uploads): Status statt Kategorie und kein Herz.
 </div>
 
 {{ map_points|json_script:"mapPoints" }}
+{% blocktranslate asvar osm_credit %}<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende{% endblocktranslate %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 (function () {
-    // Übersetzter Quellenhinweis der Karte (escapejs: sicher auch mit Apostrophen im Französischen)
-    const T_ATTRIBUTION = "{% autoescape off %}{% filter escapejs %}{% translate '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende' %}{% endfilter %}{% endautoescape %}";
+    // Übersetzter Quellenhinweis der Karte (oben vor dem Skript übersetzt, escapejs: sicher im JavaScript)
+    const T_ATTRIBUTION = "&copy; {{ osm_credit|escapejs }}";
     const points = JSON.parse(document.getElementById("mapPoints").textContent);
     const list = document.getElementById("mapList");
     const EPINAL = [48.1724, 6.4496];  // Zentrum von Épinal (Breite, Länge)

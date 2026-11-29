@@ -8,6 +8,10 @@
 
     <!-- Links: grosse Frage und die Aktivität -->
     <div class="col-lg-4">
+        {% if after_upload %}
+            <!-- NEU: gleich nach dem Hinzufügen -->
+            <p class="text-muted mb-2">{% translate "Danke fürs Hinzufügen! Du warst ja schon dort:" %}</p>
+        {% endif %}
         <h1 class="review-question">{% translate "Also, wie war dein Besuch?" %}</h1>
 
         <div class="card mt-4 review-target">
@@ -91,7 +95,7 @@
             </button>
 
             <p class="text-center mt-3">
-                <a href="{% url 'activity_detail' activity.pk %}" class="link-secondary small">{% translate "Später bewerten" %}</a>
+                <a href="{% if activity.status == 'published' %}{% url 'activity_detail' activity.pk %}{% else %}{% url 'my_uploads' %}{% endif %}" class="link-secondary small">{% translate "Später bewerten" %}</a>
             </p>
         </form>
     </div>

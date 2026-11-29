@@ -41,7 +41,6 @@ class ProfileForm(forms.ModelForm):
         model = User
         fields = ["username", "email"]
         labels = {"username": _("Benutzername"), "email": _("E-Mail")}
-        help_texts = {"username": _("Bei Bewertungen erscheinen nur die ersten Buchstaben, z.B. fr***.")}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Epinal Guide\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-23 00:08+0200\n"
+"POT-Creation-Date: 2026-10-23 11:46+0200\n"
 "PO-Revision-Date: 2026-10-22 23:40+0200\n"
 "Last-Translator: Épinal Guide\n"
 "Language-Team: Français\n"
@@ -30,11 +30,11 @@ msgstr "À pied"
 msgid "Velo"
 msgstr "Vélo"
 
-#: guide/forms.py:28 guide/forms.py:55
+#: guide/forms.py:28 guide/forms.py:54
 msgid "Der Benutzername darf kein @ enthalten."
 msgstr "Le nom d’utilisateur ne doit pas contenir de @."
 
-#: guide/forms.py:34 guide/forms.py:61
+#: guide/forms.py:34 guide/forms.py:60
 msgid "Diese E-Mail ist schon registriert."
 msgstr "Cette adresse e-mail est déjà enregistrée."
 
@@ -48,72 +48,67 @@ msgstr "Nom d’utilisateur"
 msgid "E-Mail"
 msgstr "E-mail"
 
-#: guide/forms.py:44
-msgid "Bei Bewertungen erscheinen nur die ersten Buchstaben, z.B. fr***."
-msgstr ""
-"Dans les avis, seules les premières lettres apparaissent, p. ex. fr***."
-
-#: guide/forms.py:68 guide/templates/guide/_address_picker.html:17
+#: guide/forms.py:67 guide/templates/guide/_address_picker.html:17
 msgid "Adresse"
 msgstr "Adresse"
 
-#: guide/forms.py:69 guide/templates/guide/_address_picker.html:34
+#: guide/forms.py:68 guide/templates/guide/_address_picker.html:34
 msgid "PLZ"
 msgstr "Code postal"
 
-#: guide/forms.py:70 guide/templates/guide/_activity_table.html:11
+#: guide/forms.py:69 guide/templates/guide/_activity_table.html:11
 #: guide/templates/guide/_address_picker.html:39
 #: guide/templates/guide/my_uploads.html:59
 msgid "Ort"
 msgstr "Ville"
 
-#: guide/forms.py:88 guide/templates/guide/_activity_table.html:8
+#: guide/forms.py:87 guide/templates/guide/_activity_table.html:8
 #: guide/templates/guide/my_uploads.html:58
 msgid "Name"
 msgstr "Nom"
 
-#: guide/forms.py:89
+#: guide/forms.py:88
 msgid "Beschreibung"
 msgstr "Description"
 
-#: guide/forms.py:90 guide/templates/guide/_activity_table.html:12
+#: guide/forms.py:89 guide/templates/guide/_activity_table.html:12
 #: guide/templates/guide/activities.html:138
 msgid "Preis"
 msgstr "Prix"
 
-#: guide/forms.py:91
+#: guide/forms.py:90
 msgid "Dauer in Minuten"
 msgstr "Durée en minutes"
 
-#: guide/forms.py:92
+#: guide/forms.py:91
 msgid "Datum (nur bei Events)"
 msgstr "Date (seulement pour les événements)"
 
-#: guide/forms.py:93 guide/templates/guide/activity_detail.html:193
+#: guide/forms.py:92 guide/templates/guide/activity_detail.html:193
 msgid "Website"
 msgstr "Site web"
 
-#: guide/forms.py:94
+#: guide/forms.py:93
 msgid "Telefonnummer"
 msgstr "Numéro de téléphone"
 
-#: guide/forms.py:95
+#: guide/forms.py:94
 msgid "E-Mail-Adresse"
 msgstr "Adresse e-mail"
 
-#: guide/forms.py:96
+#: guide/forms.py:95
 msgid "Bemerkung"
 msgstr "Remarque"
 
-#: guide/forms.py:97 guide/templates/guide/activity_detail.html:213
+#: guide/forms.py:96 guide/templates/guide/activity_detail.html:232
 msgid "So kommst du hin"
 msgstr "Comment y aller"
 
-#: guide/forms.py:100
+#: guide/forms.py:99
 msgid "Ungefähr, pro Person."
 msgstr "Environ, par personne."
 
-#: guide/forms.py:101
+#: guide/forms.py:100
 msgid ""
 "Die nächsten Bushaltestellen und die Route zeigen wir automatisch an. "
 "Schreib hier nur, was man sonst noch wissen muss."
@@ -121,27 +116,27 @@ msgstr ""
 "Les arrêts de bus les plus proches et l’itinéraire s’affichent "
 "automatiquement. Écris ici seulement ce qu’il faut savoir en plus."
 
-#: guide/forms.py:107
+#: guide/forms.py:106
 msgid "Was kann man hier machen? Was ist speziell?"
 msgstr "Qu’est-ce qu’on peut faire ici ? Qu’est-ce qui est spécial ?"
 
-#: guide/forms.py:111
+#: guide/forms.py:110
 msgid "z.B. an Feiertagen geschlossen, im Winter nur bis 17:00"
 msgstr "p. ex. fermé les jours fériés, en hiver seulement jusqu’à 17h00"
 
-#: guide/forms.py:117
+#: guide/forms.py:116
 msgid "z.B. Eingang hinter dem Parkplatz, letzter Bus fährt um 20:00"
 msgstr "p. ex. entrée derrière le parking, dernier bus à 20h00"
 
-#: guide/forms.py:130
+#: guide/forms.py:129
 msgid "Bitte wähle einen Preis."
 msgstr "Choisis un prix, s’il te plaît."
 
-#: guide/forms.py:140
+#: guide/forms.py:139
 msgid "Fotos"
 msgstr "Photos"
 
-#: guide/forms.py:141
+#: guide/forms.py:140
 #, python-format
 msgid ""
 "Du kannst mehrmals Fotos auswählen (höchstens %(max)s auf einmal). Mit «Als "
@@ -151,140 +146,140 @@ msgstr ""
 "Avec « Photo principale », tu choisis la photo principale. Seulement tes "
 "propres photos, s’il te plaît."
 
-#: guide/forms.py:218
+#: guide/forms.py:217
 msgid "Immer offen (24/7)"
 msgstr "Toujours ouvert (24h/24, 7j/7)"
 
-#: guide/forms.py:224 guide/models.py:178
+#: guide/forms.py:223 guide/models.py:178
 #: guide/templates/guide/_opening_hours.html:36
 msgid "geschlossen"
 msgstr "fermé"
 
-#: guide/forms.py:228
+#: guide/forms.py:227
 msgid "von"
 msgstr "de"
 
-#: guide/forms.py:228
+#: guide/forms.py:227
 msgid "bis"
 msgstr "à"
 
-#: guide/forms.py:273
+#: guide/forms.py:272
 #, python-format
 msgid "%(day)s: Beginn und Ende sind gleich."
 msgstr "%(day)s : le début et la fin sont identiques."
 
-#: guide/forms.py:277
+#: guide/forms.py:276
 #, python-format
 msgid "%(day)s: bitte Beginn und Ende angeben."
 msgstr "%(day)s : indique le début et la fin, s’il te plaît."
 
-#: guide/forms.py:305
+#: guide/forms.py:304
 msgid "Kategorie wählen"
 msgstr "Choisir une catégorie"
 
-#: guide/forms.py:306 guide/templates/guide/_category_picker.html:44
+#: guide/forms.py:305 guide/templates/guide/_category_picker.html:44
 msgid "Vorschlag"
 msgstr "proposition"
 
-#: guide/forms.py:308
+#: guide/forms.py:307
 msgid "+ Keine passt? Eigene hinzufügen"
 msgstr "+ Aucune ne convient ? Ajoute la tienne"
 
-#: guide/forms.py:314 guide/templates/guide/_activity_table.html:10
+#: guide/forms.py:313 guide/templates/guide/_activity_table.html:10
 #: guide/templates/guide/activities.html:55
 #: guide/templates/guide/my_uploads.html:59
 msgid "Kategorie"
 msgstr "Catégorie"
 
-#: guide/forms.py:314
+#: guide/forms.py:313
 #, python-format
 msgid "%(n)s. Kategorie"
 msgstr "%(n)se catégorie"
 
-#: guide/forms.py:315
+#: guide/forms.py:314
 msgid "Bitte wähle eine Kategorie."
 msgstr "Choisis une catégorie, s’il te plaît."
 
-#: guide/forms.py:323
+#: guide/forms.py:322
 msgid "Was fehlt?"
 msgstr "Qu’est-ce qui manque ?"
 
-#: guide/forms.py:324
+#: guide/forms.py:323
 msgid "Wir schauen uns deinen Vorschlag an und nehmen ihn in die Liste auf."
 msgstr "Nous regardons ta proposition et l’ajoutons à la liste."
 
-#: guide/forms.py:325
+#: guide/forms.py:324
 msgid "z.B. Rudern, Bäckerei …"
 msgstr "p. ex. aviron, boulangerie …"
 
-#: guide/forms.py:360 guide/templates/guide/add_activity.html:132
+#: guide/forms.py:359 guide/templates/guide/add_activity.html:132
 msgid ""
 "Bitte wähle eine Adresse aus den Vorschlägen oder klicke auf die Karte."
 msgstr ""
 "Choisis une adresse dans les propositions ou clique sur la carte, s’il te "
 "plaît."
 
-#: guide/forms.py:368 guide/templates/guide/add_activity.html:134
+#: guide/forms.py:367 guide/templates/guide/add_activity.html:134
 msgid "Bitte füge ein Foto hinzu, damit man sieht, wie es dort aussieht."
 msgstr ""
 "Ajoute une photo, s’il te plaît, pour qu’on voie à quoi ressemble l’endroit."
 
-#: guide/forms.py:384 guide/forms.py:402
+#: guide/forms.py:383 guide/forms.py:401
 msgid "Schreib kurz, was fehlt."
 msgstr "Écris en quelques mots ce qui manque."
 
-#: guide/forms.py:389
+#: guide/forms.py:388
 msgid "Diese Kategorie hast du schon gewählt."
 msgstr "Tu as déjà choisi cette catégorie."
 
-#: guide/forms.py:438
+#: guide/forms.py:437
 #, python-format
 msgid "Höchstens %(max)s Fotos auf einmal."
 msgstr "%(max)s photos au maximum à la fois."
 
-#: guide/forms.py:441
+#: guide/forms.py:440
 #, python-format
 msgid "%(name)s ist grösser als 10 MB."
 msgstr "%(name)s dépasse 10 Mo."
 
-#: guide/forms.py:446 guide/templates/guide/add_activity.html:79
+#: guide/forms.py:445 guide/templates/guide/add_activity.html:79
 msgid "Fotos auswählen"
 msgstr "Choisir des photos"
 
-#: guide/forms.py:474
+#: guide/forms.py:473
 msgid "Wie würdest du deine Erfahrung bewerten?"
 msgstr "Comment évaluerais-tu ton expérience ?"
 
-#: guide/forms.py:478
+#: guide/forms.py:477
 msgid "Bitte wähle 1 bis 5 Sterne."
 msgstr "Choisis de 1 à 5 étoiles, s’il te plaît."
 
-#: guide/forms.py:480
+#: guide/forms.py:479
 msgid "Wann warst du dort?"
 msgstr "Quand y es-tu allé·e ?"
 
-#: guide/forms.py:482
+#: guide/forms.py:481
 msgid "Titel deiner Bewertung"
 msgstr "Titre de ton avis"
 
-#: guide/forms.py:485
+#: guide/forms.py:484
 msgid "Wie würdest du deine Erfahrung zusammenfassen?"
 msgstr "Comment résumerais-tu ton expérience ?"
 
-#: guide/forms.py:488
+#: guide/forms.py:487
 msgid "Schreib deine Bewertung"
 msgstr "Écris ton avis"
 
-#: guide/forms.py:491
+#: guide/forms.py:490
 msgid "Teile deine Erfahrung ..."
 msgstr "Partage ton expérience …"
 
-#: guide/forms.py:493 guide/templates/guide/activity_detail.html:140
-#: guide/templates/guide/activity_detail.html:300
+#: guide/forms.py:492 guide/templates/guide/activity_detail.html:140
+#: guide/templates/guide/activity_detail.html:301
 msgid "Fotos hinzufügen"
 msgstr "Ajouter des photos"
 
-#: guide/forms.py:495
+#: guide/forms.py:494
 msgid ""
 "Ich bestätige, dass diese Bewertung auf meiner eigenen Erfahrung beruht und "
 "ehrlich ist."
@@ -292,58 +287,58 @@ msgstr ""
 "Je confirme que cet avis repose sur ma propre expérience et qu’il est "
 "honnête."
 
-#: guide/forms.py:496
+#: guide/forms.py:495
 msgid "Bitte bestätige das Kästchen."
 msgstr "Coche la case, s’il te plaît."
 
-#: guide/forms.py:526
+#: guide/forms.py:525
 msgid "Grund"
 msgstr "Raison"
 
-#: guide/forms.py:527
+#: guide/forms.py:526
 msgid "Was genau?"
 msgstr "Quoi exactement ?"
 
-#: guide/forms.py:537
+#: guide/forms.py:536
 msgid "Was ist falsch? (z.B. Adresse, Öffnungszeiten, Preis)"
 msgstr "Qu’est-ce qui est faux ? (p. ex. adresse, horaires, prix)"
 
-#: guide/forms.py:542
+#: guide/forms.py:541
 msgid "Was genau? (freiwillig)"
 msgstr "Quoi exactement ? (facultatif)"
 
-#: guide/forms.py:561
+#: guide/forms.py:560
 msgid "Leere Zeile = neuer Absatz."
 msgstr "Ligne vide = nouveau paragraphe."
 
-#: guide/forms.py:562
+#: guide/forms.py:561
 msgid ""
 "Erscheint auf der Kontaktseite. Leer lassen, wenn du sie nicht zeigen "
 "willst."
 msgstr ""
 "Apparaît sur la page de contact. Laisse vide si tu ne veux pas l’afficher."
 
-#: guide/forms.py:581
+#: guide/forms.py:580
 msgid "Dein Name"
 msgstr "Ton nom"
 
-#: guide/forms.py:582
+#: guide/forms.py:581
 msgid "Deine E-Mail"
 msgstr "Ton e-mail"
 
-#: guide/forms.py:583
+#: guide/forms.py:582
 msgid "Worum geht es?"
 msgstr "De quoi s’agit-il ?"
 
-#: guide/forms.py:584
+#: guide/forms.py:583
 msgid "Nachricht"
 msgstr "Message"
 
-#: guide/forms.py:587
+#: guide/forms.py:586
 msgid "Meine Antwort kommt per E-Mail an diese Adresse."
 msgstr "Ma réponse arrivera par e-mail à cette adresse."
 
-#: guide/forms.py:601
+#: guide/forms.py:600
 msgid "Spam erkannt."
 msgstr "Spam détecté."
 
@@ -526,12 +521,14 @@ msgstr "En savoir plus"
 msgid "Nicht auf der Karte (keine genaue Adresse)"
 msgstr "Pas sur la carte (pas d’adresse précise)"
 
-#: guide/templates/guide/_activity_map.html:74
+#: guide/templates/guide/_activity_map.html:70
+#: guide/templates/guide/_address_picker.html:54
+#: guide/templates/guide/activity_detail.html:485
 msgid ""
-"&copy; <a "
+"<a "
 "href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>-Mitwirkende"
 msgstr ""
-"&copy; Contributeurs <a "
+"Contributeurs <a "
 "href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
 
 #: guide/templates/guide/_activity_table.html:13
@@ -565,26 +562,21 @@ msgstr "Carte pour choisir le lieu"
 msgid "Noch kein Ort gewählt."
 msgstr "Aucun lieu choisi pour l’instant."
 
-#: guide/templates/guide/_address_picker.html:62
-#, python-format
-msgid "%(link)s-Mitwirkende"
-msgstr "Contributeurs %(link)s"
-
-#: guide/templates/guide/_address_picker.html:63
+#: guide/templates/guide/_address_picker.html:64
 msgid ""
 "Ort gewählt. Du kannst die Nadel verschieben, falls sie nicht ganz stimmt."
 msgstr ""
 "Lieu choisi. Tu peux déplacer l’épingle si elle n’est pas tout à fait juste."
 
-#: guide/templates/guide/_address_picker.html:64
+#: guide/templates/guide/_address_picker.html:65
 msgid "Wähle einen Vorschlag."
 msgstr "Choisis une proposition."
 
-#: guide/templates/guide/_address_picker.html:65
+#: guide/templates/guide/_address_picker.html:66
 msgid "Keine Adresse gefunden. Du kannst auch auf die Karte klicken."
 msgstr "Aucune adresse trouvée. Tu peux aussi cliquer sur la carte."
 
-#: guide/templates/guide/_address_picker.html:66
+#: guide/templates/guide/_address_picker.html:67
 msgid ""
 "Adresssuche gerade nicht erreichbar. Tippe die Adresse von Hand und klicke "
 "den Ort auf der Karte an."
@@ -592,7 +584,7 @@ msgstr ""
 "La recherche d’adresse n’est pas disponible pour le moment. Tape l’adresse à"
 " la main et clique sur le lieu sur la carte."
 
-#: guide/templates/guide/_address_picker.html:67
+#: guide/templates/guide/_address_picker.html:68
 msgid "Wähle einen Vorschlag oder klicke auf die Karte."
 msgstr "Choisis une proposition ou clique sur la carte."
 
@@ -805,9 +797,9 @@ msgid "Kontakt"
 msgstr "Contact"
 
 #: guide/templates/guide/about_edit.html:42
-#: guide/templates/guide/activity_detail.html:307
-#: guide/templates/guide/activity_detail.html:329
-#: guide/templates/guide/activity_detail.html:354
+#: guide/templates/guide/activity_detail.html:308
+#: guide/templates/guide/activity_detail.html:330
+#: guide/templates/guide/activity_detail.html:355
 #: guide/templates/guide/my_uploads.html:193
 msgid "Abbrechen"
 msgstr "Annuler"
@@ -855,12 +847,12 @@ msgid "Aktivitäten ohne festes Datum werden immer angezeigt."
 msgstr "Les activités sans date fixe sont toujours affichées."
 
 #: guide/templates/guide/activities.html:145
-#: guide/templates/guide/activities.html:189
+#: guide/templates/guide/activities.html:191
 msgid "Höchstens"
 msgstr "Au maximum"
 
 #: guide/templates/guide/activities.html:149
-#: guide/templates/guide/activities.html:192
+#: guide/templates/guide/activities.html:197
 msgid "Egal"
 msgstr "Peu importe"
 
@@ -889,40 +881,44 @@ msgstr "Gare"
 msgid "Zentrum (Place des Vosges)"
 msgstr "Centre-ville (place des Vosges)"
 
-#: guide/templates/guide/activities.html:206
+#: guide/templates/guide/activities.html:207
 msgid "Anwenden"
 msgstr "Appliquer"
 
-#: guide/templates/guide/activities.html:219
+#: guide/templates/guide/activities.html:220
 msgid "Suchergebnisse"
 msgstr "Résultats de recherche"
 
-#: guide/templates/guide/activities.html:219
+#: guide/templates/guide/activities.html:220
 #: guide/templates/guide/activity_detail.html:11
 msgid "Alle Aktivitäten"
 msgstr "Toutes les activités"
 
-#: guide/templates/guide/activities.html:225
+#: guide/templates/guide/activities.html:226
 msgid "Alle Filter zurücksetzen"
 msgstr "Réinitialiser tous les filtres"
 
-#: guide/templates/guide/activities.html:233
+#: guide/templates/guide/activities.html:234
 msgid "Keine Aktivität passt zu deiner Suche. Versuch es mit weniger Filtern."
 msgstr ""
 "Aucune activité ne correspond à ta recherche. Essaie avec moins de filtres."
 
-#: guide/templates/guide/activities.html:235
+#: guide/templates/guide/activities.html:236
 msgid "Noch keine Aktivitäten vorhanden."
 msgstr "Pas encore d’activités."
 
-#: guide/templates/guide/activities.html:255
+#: guide/templates/guide/activities.html:254
+msgid "egal"
+msgstr "peu importe"
+
+#: guide/templates/guide/activities.html:257
 msgid ""
 "Dein Browser kann den Standort nicht teilen. Wähle Bahnhof oder Zentrum."
 msgstr ""
 "Ton navigateur ne peut pas partager ta position. Choisis la gare ou le "
 "centre-ville."
 
-#: guide/templates/guide/activities.html:256
+#: guide/templates/guide/activities.html:258
 msgid ""
 "Standort nicht verfügbar. Erlaube ihn im Browser oder wähle Bahnhof oder "
 "Zentrum."
@@ -1001,18 +997,18 @@ msgid "Bewerten"
 msgstr "Donner un avis"
 
 #: guide/templates/guide/activity_detail.html:111
-#: guide/templates/guide/activity_detail.html:371
+#: guide/templates/guide/activity_detail.html:372
 #, python-format
 msgid "Foto %(n)s von %(title)s"
 msgstr "Photo %(n)s de %(title)s"
 
 #: guide/templates/guide/activity_detail.html:117
-#: guide/templates/guide/activity_detail.html:386
+#: guide/templates/guide/activity_detail.html:387
 msgid "Vorheriges Foto"
 msgstr "Photo précédente"
 
 #: guide/templates/guide/activity_detail.html:118
-#: guide/templates/guide/activity_detail.html:387
+#: guide/templates/guide/activity_detail.html:388
 msgid "Nächstes Foto"
 msgstr "Photo suivante"
 
@@ -1047,58 +1043,58 @@ msgstr "Visité en %(date)s"
 msgid "Sei die erste Person, die diese Aktivität bewertet."
 msgstr "Sois la première personne à donner un avis sur cette activité."
 
-#: guide/templates/guide/activity_detail.html:203
-#, python-format
-msgid "Karte: %(location)s"
-msgstr "Carte : %(location)s"
-
-#: guide/templates/guide/activity_detail.html:206
-msgid "Grosse Karte öffnen"
-msgstr "Ouvrir la grande carte"
-
-#: guide/templates/guide/activity_detail.html:222
-msgid "Öffnet die Route in Google Maps, Start ist dein Standort."
-msgstr "Ouvre l’itinéraire dans Google Maps, le départ est ta position."
-
-#: guide/templates/guide/activity_detail.html:230
-#, python-format
-msgid "%(minutes)s Min. zu Fuss"
-msgstr "%(minutes)s min à pied"
-
-#: guide/templates/guide/activity_detail.html:235
-#, python-format
-msgid "Linie %(name)s"
-msgstr "Ligne %(name)s"
-
-#: guide/templates/guide/activity_detail.html:241
-msgid "Haltestellen und Linien von Imagine, dem Bus in Épinal."
-msgstr "Arrêts et lignes d’Imagine, le bus d’Épinal."
-
-#: guide/templates/guide/activity_detail.html:251
+#: guide/templates/guide/activity_detail.html:202
 #: guide/templates/guide/add_activity.html:109
 msgid "Öffnungszeiten"
 msgstr "Horaires d’ouverture"
 
-#: guide/templates/guide/activity_detail.html:267
+#: guide/templates/guide/activity_detail.html:222
+#, python-format
+msgid "Karte: %(location)s"
+msgstr "Carte : %(location)s"
+
+#: guide/templates/guide/activity_detail.html:225
+msgid "Grosse Karte öffnen"
+msgstr "Ouvrir la grande carte"
+
+#: guide/templates/guide/activity_detail.html:241
+msgid "Öffnet die Route in Google Maps, Start ist dein Standort."
+msgstr "Ouvre l’itinéraire dans Google Maps, le départ est ta position."
+
+#: guide/templates/guide/activity_detail.html:249
+#, python-format
+msgid "%(minutes)s Min. zu Fuss"
+msgstr "%(minutes)s min à pied"
+
+#: guide/templates/guide/activity_detail.html:254
+#, python-format
+msgid "Linie %(name)s"
+msgstr "Ligne %(name)s"
+
+#: guide/templates/guide/activity_detail.html:260
+msgid "Haltestellen und Linien von Imagine, dem Bus in Épinal."
+msgstr "Arrêts et lignes d’Imagine, le bus d’Épinal."
+
+#: guide/templates/guide/activity_detail.html:268
 #, python-format
 msgid "Hinzugefügt von %(user)s am %(date)s"
 msgstr "Ajouté par %(user)s le %(date)s"
 
-#: guide/templates/guide/activity_detail.html:273
+#: guide/templates/guide/activity_detail.html:274
 msgid "Stimmt etwas nicht?"
 msgstr "Quelque chose ne va pas ?"
 
-#: guide/templates/guide/activity_detail.html:277
-#: guide/templates/guide/activity_detail.html:321
+#: guide/templates/guide/activity_detail.html:278
+#: guide/templates/guide/activity_detail.html:322
 msgid "Fehler melden"
 msgstr "Signaler une erreur"
 
-#: guide/templates/guide/activity_detail.html:281
-#: guide/templates/guide/activity_detail.html:355
+#: guide/templates/guide/activity_detail.html:282
+#: guide/templates/guide/activity_detail.html:356
 msgid "Melden"
 msgstr "Signaler"
 
-#: guide/templates/guide/activity_detail.html:284
+#: guide/templates/guide/activity_detail.html:285
 msgid ""
 "Fehler: z.B. falsche Adresse oder Öffnungszeiten. Melden: Spam oder "
 "unpassender Inhalt, wird sofort ausgeblendet."
@@ -1106,64 +1102,56 @@ msgstr ""
 "Erreur : p. ex. mauvaise adresse ou mauvais horaires. Signaler : spam ou "
 "contenu inapproprié, masqué immédiatement."
 
-#: guide/templates/guide/activity_detail.html:299
-#: guide/templates/guide/activity_detail.html:320
-#: guide/templates/guide/activity_detail.html:342
-#: guide/templates/guide/activity_detail.html:367
+#: guide/templates/guide/activity_detail.html:300
+#: guide/templates/guide/activity_detail.html:321
+#: guide/templates/guide/activity_detail.html:343
+#: guide/templates/guide/activity_detail.html:368
 #: guide/templates/guide/base.html:132 guide/templates/guide/base.html:179
 #: guide/templates/guide/my_uploads.html:186
 #: guide/templates/guide/my_uploads.html:207
 msgid "Schliessen"
 msgstr "Fermer"
 
-#: guide/templates/guide/activity_detail.html:304
+#: guide/templates/guide/activity_detail.html:305
 msgid ""
 "Bis zu 10 Fotos auf einmal, je höchstens 10 MB. Nur eigene Fotos hochladen."
 msgstr ""
 "Jusqu’à 10 photos à la fois, 10 Mo maximum chacune. Seulement tes propres "
 "photos."
 
-#: guide/templates/guide/activity_detail.html:308
+#: guide/templates/guide/activity_detail.html:309
 msgid "Hochladen"
 msgstr "Envoyer les photos"
 
-#: guide/templates/guide/activity_detail.html:324
+#: guide/templates/guide/activity_detail.html:325
 msgid "Stimmt etwas nicht? Sag uns, was falsch ist."
 msgstr "Quelque chose ne va pas ? Dis-nous ce qui est faux."
 
-#: guide/templates/guide/activity_detail.html:330
+#: guide/templates/guide/activity_detail.html:331
 #: guide/templates/guide/add_activity.html:118
 #: guide/templates/guide/contact.html:62
 msgid "Senden"
 msgstr "Envoyer"
 
-#: guide/templates/guide/activity_detail.html:343
+#: guide/templates/guide/activity_detail.html:344
 msgid "Aktivität melden"
 msgstr "Signaler l’activité"
 
-#: guide/templates/guide/activity_detail.html:346
+#: guide/templates/guide/activity_detail.html:347
 msgid "Warum soll diese Aktivität geprüft werden?"
 msgstr "Pourquoi faut-il vérifier cette activité ?"
 
-#: guide/templates/guide/activity_detail.html:364
+#: guide/templates/guide/activity_detail.html:365
 msgid "Fotos gross"
 msgstr "Photos en grand"
 
-#: guide/templates/guide/activity_detail.html:377
+#: guide/templates/guide/activity_detail.html:378
 msgid "Wirklich löschen?"
 msgstr "Vraiment supprimer ?"
 
-#: guide/templates/guide/activity_detail.html:378
+#: guide/templates/guide/activity_detail.html:379
 msgid "Mein Foto löschen"
 msgstr "Supprimer ma photo"
-
-#: guide/templates/guide/activity_detail.html:484
-msgid ""
-"<a "
-"href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>-Mitwirkende"
-msgstr ""
-"Contributeurs <a "
-"href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
 
 #: guide/templates/guide/add_activity.html:4
 #: guide/templates/guide/add_activity.html:10
@@ -1686,59 +1674,63 @@ msgstr "Changer le mot de passe"
 msgid "Bewerten: %(title)s"
 msgstr "Donner un avis : %(title)s"
 
-#: guide/templates/guide/review_form.html:11
+#: guide/templates/guide/review_form.html:13
+msgid "Danke fürs Hinzufügen! Du warst ja schon dort:"
+msgstr "Merci pour l’ajout ! Tu y es déjà allé·e :"
+
+#: guide/templates/guide/review_form.html:15
 msgid "Also, wie war dein Besuch?"
 msgstr "Alors, c’était comment ?"
 
-#: guide/templates/guide/review_form.html:34
+#: guide/templates/guide/review_form.html:38
 msgid "Sterne"
 msgstr "étoiles"
 
-#: guide/templates/guide/review_form.html:39
-#: guide/templates/guide/review_form.html:40
+#: guide/templates/guide/review_form.html:43
+#: guide/templates/guide/review_form.html:44
 #, python-format
 msgid "%(n)s von 5"
 msgstr "%(n)s sur 5"
 
-#: guide/templates/guide/review_form.html:63
-#: guide/templates/guide/review_form.html:72
+#: guide/templates/guide/review_form.html:67
+#: guide/templates/guide/review_form.html:76
 msgid "(optional)"
 msgstr "(facultatif)"
 
-#: guide/templates/guide/review_form.html:75
+#: guide/templates/guide/review_form.html:79
 msgid "Bis zu 10 Fotos, je höchstens 10 MB. Nur eigene Fotos hochladen."
 msgstr ""
 "Jusqu’à 10 photos, 10 Mo maximum chacune. Seulement tes propres photos."
 
-#: guide/templates/guide/review_form.html:90
+#: guide/templates/guide/review_form.html:94
 msgid "Bewertung speichern"
 msgstr "Enregistrer l’avis"
 
-#: guide/templates/guide/review_form.html:90
+#: guide/templates/guide/review_form.html:94
 msgid "Bewertung abgeben"
 msgstr "Publier l’avis"
 
-#: guide/templates/guide/review_form.html:94
+#: guide/templates/guide/review_form.html:98
 msgid "Später bewerten"
 msgstr "Donner un avis plus tard"
 
-#: guide/templates/guide/review_form.html:103
+#: guide/templates/guide/review_form.html:107
 msgid "Schrecklich"
 msgstr "Horrible"
 
-#: guide/templates/guide/review_form.html:103
+#: guide/templates/guide/review_form.html:107
 msgid "Mangelhaft"
 msgstr "Insuffisant"
 
-#: guide/templates/guide/review_form.html:103
+#: guide/templates/guide/review_form.html:107
 msgid "Durchschnittlich"
 msgstr "Moyen"
 
-#: guide/templates/guide/review_form.html:103
+#: guide/templates/guide/review_form.html:107
 msgid "Sehr gut"
 msgstr "Très bien"
 
-#: guide/templates/guide/review_form.html:103
+#: guide/templates/guide/review_form.html:107
 msgid "Ausgezeichnet"
 msgstr "Excellent"
 
@@ -1775,20 +1767,24 @@ msgstr "jusqu’à 50 €"
 msgid "bis 100 €"
 msgstr "jusqu’à 100 €"
 
-#: guide/views.py:428
+#: guide/views.py:441
 msgid ""
 "Gespeichert. Die Aktivität bleibt in Prüfung, bis sie freigegeben wird."
 msgstr "Enregistré. L’activité reste en vérification jusqu’à sa validation."
 
-#: guide/views.py:431
+#: guide/views.py:444
 msgid "Als Entwurf gespeichert. Du findest ihn unter «Deine Uploads»."
 msgstr "Enregistré comme brouillon. Tu le trouves dans « Mes ajouts »."
 
-#: guide/views.py:434
+#: guide/views.py:447
 msgid "Deine Änderungen wurden gespeichert."
 msgstr "Tes modifications ont été enregistrées."
 
-#: guide/views.py:437
+#: guide/views.py:456
+msgid "Gespeichert und veröffentlicht."
+msgstr "Enregistré et publié."
+
+#: guide/views.py:459
 msgid ""
 "Danke! Wir prüfen deine Aktivität. Sie erscheint innerhalb von 24 Stunden "
 "bei den Aktivitäten."
@@ -1796,44 +1792,44 @@ msgstr ""
 "Merci ! Nous vérifions ton activité. Elle apparaîtra dans les 24 heures "
 "parmi les activités."
 
-#: guide/views.py:472
+#: guide/views.py:494
 #, python-format
 msgid "«%(title)s» wurde gelöscht."
 msgstr "« %(title)s » a été supprimée."
 
-#: guide/views.py:479
+#: guide/views.py:501
 msgid "Neueste zuerst"
 msgstr "Plus récentes d’abord"
 
-#: guide/views.py:480
+#: guide/views.py:502
 msgid "Älteste zuerst"
 msgstr "Plus anciennes d’abord"
 
-#: guide/views.py:481
+#: guide/views.py:503
 msgid "Name A–Z"
 msgstr "Nom A–Z"
 
-#: guide/views.py:482
+#: guide/views.py:504
 msgid "Beste Bewertung"
 msgstr "Meilleur avis"
 
-#: guide/views.py:551
+#: guide/views.py:578
 msgid "Danke für deine Bewertung!"
 msgstr "Merci pour ton avis !"
 
-#: guide/views.py:582
+#: guide/views.py:612
 msgid "Danke, deine Fotos wurden hinzugefügt."
 msgstr "Merci, tes photos ont été ajoutées."
 
-#: guide/views.py:598
+#: guide/views.py:628
 msgid "Dein Foto wurde gelöscht."
 msgstr "Ta photo a été supprimée."
 
-#: guide/views.py:615
+#: guide/views.py:645
 msgid "Danke! Wir prüfen den Fehler und korrigieren ihn."
 msgstr "Merci ! Nous vérifions l’erreur et la corrigeons."
 
-#: guide/views.py:620
+#: guide/views.py:650
 msgid ""
 "Danke für deine Meldung. Die Aktivität ist ausgeblendet, bis wir sie geprüft"
 " haben."
@@ -1841,40 +1837,40 @@ msgstr ""
 "Merci pour ton signalement. L’activité est masquée jusqu’à ce que nous "
 "l’ayons vérifiée."
 
-#: guide/views.py:624
+#: guide/views.py:654
 msgid "Bitte beschreib kurz, was falsch ist."
 msgstr "Décris en quelques mots ce qui est faux, s’il te plaît."
 
-#: guide/views.py:626
+#: guide/views.py:656
 msgid "Bitte wähle einen Grund aus."
 msgstr "Choisis une raison, s’il te plaît."
 
-#: guide/views.py:663
+#: guide/views.py:693
 msgid "Als erledigt markiert."
 msgstr "Marqué comme fait."
 
-#: guide/views.py:679
+#: guide/views.py:709
 #, python-format
 msgid "Deine Aktivität «%(title)s» wurde geprüft und ist wieder online."
 msgstr "Ton activité « %(title)s » a été vérifiée et est de nouveau en ligne."
 
-#: guide/views.py:680
+#: guide/views.py:710
 #, python-format
 msgid ""
 "Deine Aktivität «%(title)s» wurde freigegeben und ist jetzt online. Danke!"
 msgstr ""
 "Ton activité « %(title)s » a été validée et est maintenant en ligne. Merci !"
 
-#: guide/views.py:682
+#: guide/views.py:712
 #, python-format
 msgid "«%(title)s» ist jetzt veröffentlicht."
 msgstr "« %(title)s » est maintenant publiée."
 
-#: guide/views.py:705
+#: guide/views.py:735
 msgid "Bitte schreib kurz, was geändert werden soll."
 msgstr "Écris en quelques mots ce qui doit être changé, s’il te plaît."
 
-#: guide/views.py:712
+#: guide/views.py:742
 #, python-format
 msgid ""
 "Deine Aktivität «%(title)s» wurde zurückgeschickt: %(note)s Bitte "
@@ -1883,79 +1879,79 @@ msgstr ""
 "Ton activité « %(title)s » a été renvoyée : %(note)s Merci de la "
 "retravailler et de la renvoyer."
 
-#: guide/views.py:715
+#: guide/views.py:745
 #, python-format
 msgid "«%(title)s» wurde zurückgeschickt."
 msgstr "« %(title)s » a été renvoyée."
 
-#: guide/views.py:729
+#: guide/views.py:759
 #, python-format
 msgid ""
 "Bei deiner Aktivität «%(title)s» wurde ein Fehler gemeldet: «%(error)s»"
 msgstr ""
 "Une erreur a été signalée pour ton activité « %(title)s » : « %(error)s »"
 
-#: guide/views.py:732
+#: guide/views.py:762
 #, python-format
 msgid "Bei deiner Aktivität «%(title)s» wurde ein Fehler gemeldet."
 msgstr "Une erreur a été signalée pour ton activité « %(title)s »."
 
-#: guide/views.py:735
+#: guide/views.py:765
 msgid "Kannst du das korrigieren?"
 msgstr "Peux-tu la corriger ?"
 
-#: guide/views.py:739
+#: guide/views.py:769
 #, python-format
 msgid "Fehler zu «%(title)s» wurde an %(user)s geschickt."
 msgstr "L’erreur concernant « %(title)s » a été envoyée à %(user)s."
 
-#: guide/views.py:751
+#: guide/views.py:781
 #, python-format
 msgid "«%(name)s» hat Unterkategorien und kann nicht verworfen werden."
 msgstr "« %(name)s » a des sous-catégories et ne peut pas être rejetée."
 
-#: guide/views.py:764
+#: guide/views.py:794
 #, python-format
 msgid "Dein Vorschlag «%(name)s» wurde nicht als Kategorie übernommen."
 msgstr "Ta proposition « %(name)s » n’a pas été retenue comme catégorie."
 
-#: guide/views.py:766
+#: guide/views.py:796
 #, python-format
 msgid "«%(title)s» steht jetzt unter «%(main)s»."
 msgstr "« %(title)s » se trouve maintenant dans « %(main)s »."
 
-#: guide/views.py:769
+#: guide/views.py:799
 #, python-format
 msgid "Bitte wähle für «%(title)s» eine passende Kategorie."
 msgstr "Choisis une catégorie adaptée pour « %(title)s », s’il te plaît."
 
-#: guide/views.py:774
+#: guide/views.py:804
 #, python-format
 msgid "Vorschlag «%(name)s» wurde verworfen."
 msgstr "La proposition « %(name)s » a été rejetée."
 
-#: guide/views.py:788
+#: guide/views.py:818
 msgid "Deine Angaben wurden gespeichert."
 msgstr "Tes informations ont été enregistrées."
 
-#: guide/views.py:795
+#: guide/views.py:825
 msgid "Dein Passwort wurde geändert."
 msgstr "Ton mot de passe a été modifié."
 
-#: guide/views.py:832
+#: guide/views.py:862
 #, python-format
 msgid "«%(name)s» ist jetzt eine Unterkategorie von «%(main)s»."
 msgstr "« %(name)s » est maintenant une sous-catégorie de « %(main)s »."
 
-#: guide/views.py:835
+#: guide/views.py:865
 #, python-format
 msgid "«%(name)s» ist jetzt eine Hauptkategorie."
 msgstr "« %(name)s » est maintenant une catégorie principale."
 
-#: guide/views.py:860
+#: guide/views.py:890
 msgid "«Über mich» wurde gespeichert."
 msgstr "« À propos de moi » a été enregistré."
 
-#: guide/views.py:878
+#: guide/views.py:908
 msgid "Danke für deine Nachricht! Ich melde mich so bald wie möglich."
 msgstr "Merci pour ton message ! Je te réponds dès que possible."

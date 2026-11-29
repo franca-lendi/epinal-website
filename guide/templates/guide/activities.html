@@ -167,7 +167,7 @@
                 data-bs-toggle="collapse"
                 data-bs-target="#distanzFilter"
             >
-                {% translate "Distanz" %}{% if active.distance %} ({% blocktranslate trimmed %}bis {{ dist }} km{% endblocktranslate %}){% endif %}<i class="bi bi-chevron-down"></i>
+                {% translate "Distanz" %}{% if active.distance %} ({% blocktranslate trimmed with dist=dist_label %}bis {{ dist }} km{% endblocktranslate %}){% endif %}<i class="bi bi-chevron-down"></i>
             </button>
 
             <div class="collapse mt-2" id="distanzFilter">
@@ -186,14 +186,15 @@
                     <input type="hidden" name="lng" id="userLng" value="{% if origin == 'me' %}{{ user_lng }}{% endif %}">
                     <div class="small text-danger mt-2 d-none" id="locationHint"></div>
 
-                    <div class="small text-muted mt-3 mb-2">{% translate "Höchstens" %}</div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <input type="radio" class="btn-check" name="dist" value="" id="dist_any" autocomplete="off" {% if not dist %}checked{% endif %}>
-                        <label class="pill pill-sm" for="dist_any">{% translate "Egal" %}</label>
-                        {% for km in dist_choices %}
-                            <input type="radio" class="btn-check" name="dist" value="{{ km }}" id="dist_{{ km }}" autocomplete="off" {% if dist == km %}checked{% endif %}>
-                            <label class="pill pill-sm" for="dist_{{ km }}">{{ km }} km</label>
-                        {% endfor %}
+                    <!-- NEU: Schieberegler, ganz rechts = egal -->
+                    <label for="distRange" class="form-label small text-muted mt-3 mb-1">
+                        {% translate "Höchstens" %}: <strong id="distValue"></strong>
+                    </label>
+                    <input type="range" name="dist" id="distRange" class="form-range"
+                           min="0.5" max="{{ dist_max }}" step="0.5" value="{{ dist_value }}">
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>0,5 km</span>
+                        <span>{% translate "Egal" %}</span>
                     </div>
                 </div>
             </div>
@@ -250,10 +251,11 @@
 {% endblock %}
 
 {% block scripts %}
+{% translate "egal" as T_any %}
 <script>
 // Übersetzte Texte für das Skript (escapejs: sicher auch mit Apostrophen im Französischen)
-const T_NO_GEO = "{% autoescape off %}{% filter escapejs %}{% translate "Dein Browser kann den Standort nicht teilen. Wähle Bahnhof oder Zentrum." %}{% endfilter %}{% endautoescape %}";
-const T_GEO_FAILED = "{% autoescape off %}{% filter escapejs %}{% translate "Standort nicht verfügbar. Erlaube ihn im Browser oder wähle Bahnhof oder Zentrum." %}{% endfilter %}{% endautoescape %}";
+const T_NO_GEO = "{% autoescape off %}{% filter escapejs %}{% translate 'Dein Browser kann den Standort nicht teilen. Wähle Bahnhof oder Zentrum.' %}{% endfilter %}{% endautoescape %}";
+const T_GEO_FAILED = "{% autoescape off %}{% filter escapejs %}{% translate 'Standort nicht verfügbar. Erlaube ihn im Browser oder wähle Bahnhof oder Zentrum.' %}{% endfilter %}{% endautoescape %}";
 
 // NEU: Kategorie-Filter. Hauptkategorie an/aus = alle ihre Unterkategorien an/aus.
 // Nimmt man eine Unterkategorie weg, ist die Hauptkategorie nicht mehr ganz gewählt.
@@ -274,6 +276,19 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
+// NEU: Distanz-Schieberegler: Wert daneben anzeigen (ganz rechts = egal)
+document.addEventListener("DOMContentLoaded", function () {
+    const range = document.getElementById("distRange");
+    const label = document.getElementById("distValue");
+    const T_ANY = "{{ T_any|escapejs }}";
+    function show() {
+        const value = Number(range.value);
+        label.textContent = value >= Number(range.max) ? T_ANY : String(value).replace(".", ",") + " km";
+    }
+    range.addEventListener("input", show);
+    show();
+});
+
 // NEU: Distanz von meinem Standort. Beim Anwenden fragt der Browser nach dem Standort (wird nicht gespeichert).
 document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("filterForm");
@@ -289,8 +304,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     form.addEventListener("submit", function (e) {
         const from = form.querySelector('input[name="from"]:checked');
-        const dist = form.querySelector('input[name="dist"]:checked');
-        if (!dist || !dist.value || !from || from.value !== "me" || located) return;
+        const range = document.getElementById("distRange");
+        if (Number(range.value) >= Number(range.max) || !from || from.value !== "me" || located) return;
         e.preventDefault();
         if (!navigator.geolocation) {
             showHint(T_NO_GEO);

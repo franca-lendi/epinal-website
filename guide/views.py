@@ -149,7 +149,7 @@ DIST_ORIGINS = {
     "gare": (48.1778971, 6.4420341),    # Bahnhof Épinal (Koordinaten von OpenStreetMap)
     "centre": (48.1746578, 6.4502294),  # Place des Vosges
 }
-DIST_CHOICES = (1, 3, 5, 10)  # km
+DIST_MAX = 10  # km, Schieberegler ganz rechts = egal (keine Grenze)
 
 
 def local_now():
@@ -226,8 +226,13 @@ def activities(request):
 
     # ---------- NEU: Filter: Distanz ----------
     # ?dist=3&from=gare  oder  ?dist=3&from=me&lat=48.17&lng=6.45 (Standort fragt das JavaScript im Browser ab)
-    dist = request.GET.get("dist", "")
-    dist = int(dist) if dist.isdigit() and int(dist) in DIST_CHOICES else None
+    # NEU: Schieberegler in 0,5-km-Schritten, ganz rechts (10 km) = egal
+    try:
+        dist = float(request.GET.get("dist", ""))
+    except ValueError:
+        dist = None
+    if dist is not None and not (0 < dist < DIST_MAX):
+        dist = None
     origin = request.GET.get("from", "me")
     point = DIST_ORIGINS.get(origin)
     if origin == "me":
@@ -276,7 +281,9 @@ def activities(request):
         "price_label": dict(PRICE_FILTER).get(price, ""),
         "price_filter": PRICE_FILTER,
         "dist": dist,
-        "dist_choices": DIST_CHOICES,
+        "dist_label": f"{dist:g}".replace(".", ",") if dist else "",  # 2.5 -> "2,5"
+        "dist_value": f"{dist:g}" if dist else DIST_MAX,              # für den Schieberegler
+        "dist_max": DIST_MAX,
         "origin": origin if origin in ("me", "gare", "centre") else "me",
         "user_lat": request.GET.get("lat", ""),
         "user_lng": request.GET.get("lng", ""),
@@ -391,7 +398,13 @@ def add_activity(request, pk=None):
             # Knopf "Als Entwurf speichern" oder "Senden"
             was_published = activity is not None and activity.status == "published"
             in_review = activity is not None and activity.status == "review"
-            if in_review:
+            # NEU: der Admin muss sich nicht selbst freigeben. Senden = sofort online (auch nach Zurückschicken).
+            admin_sends = request.user.is_staff and "save_draft" not in request.POST
+            if admin_sends:
+                new_activity.status = "published"
+                new_activity.return_note = ""
+                in_review = False
+            elif in_review:
                 # Gemeldet: bleibt in Prüfung, bis der Admin sie freigibt (sonst könnte man die Prüfung umgehen)
                 new_activity.status = "review"
             elif "save_draft" in request.POST:
@@ -433,9 +446,18 @@ def add_activity(request, pk=None):
             if was_published:
                 messages.success(request, _("Deine Änderungen wurden gespeichert."))
                 return redirect("activity_detail", pk=new_activity.pk)
+            # NEU: nach dem Senden gleich die eigene Bewertung abgeben (wenn man sie noch nicht bewertet hat)
+            review_next = None
+            if not Rating.objects.filter(user=request.user, activity=new_activity).exists():
+                review_next = reverse("review_activity", args=[new_activity.pk]) + "?neu=1"
+            if admin_sends:
+                # offene Meldungen sind damit erledigt (der Admin hat es angeschaut und gespeichert)
+                Report.objects.filter(activity=new_activity, status="open").update(status="erledigt")
+                messages.success(request, _("Gespeichert und veröffentlicht."))
+                return redirect(review_next or reverse("activity_detail", args=[new_activity.pk]))
             # NEU: gesendet, wartet auf Freigabe
             messages.success(request, _("Danke! Wir prüfen deine Aktivität. Sie erscheint innerhalb von 24 Stunden bei den Aktivitäten."))
-            return redirect("my_uploads")
+            return redirect(review_next or reverse("my_uploads"))
         # Fehler nur in Schritt 2? Dann Schritt 2 gleich anzeigen
         if form.errors and set(form.errors) <= ActivityForm.STEP2_FIELDS:
             start_step = 2
@@ -528,7 +550,12 @@ def my_uploads(request):
 
 @login_required
 def review_activity(request, pk):
-    activity = get_object_or_404(Activity, pk=pk, status="published")
+    activity = get_object_or_404(Activity, pk=pk)
+    # NEU: die eigene Aktivität kann man schon bewerten, solange sie auf Freigabe wartet (gleich nach dem Senden)
+    own_waiting = activity.user == request.user and activity.status in ("pending", "returned")
+    if activity.status != "published" and not own_waiting and not request.user.is_staff:
+        raise Http404
+    after_upload = request.GET.get("neu") == "1"  # kommt direkt vom Hinzufügen
     # Schon bewertet? Dann wird die Bewertung geändert statt doppelt erstellt
     rating = Rating.objects.filter(user=request.user, activity=activity).first()
 
@@ -549,6 +576,8 @@ def review_activity(request, pk):
             for photo in form.cleaned_data["photos"]:
                 ActivityImage.objects.create(activity=activity, user=request.user, image=photo)
             messages.success(request, _("Danke für deine Bewertung!"))
+            if activity.status != "published":
+                return redirect("my_uploads")  # noch nicht online: zurück zu Deine Uploads
             return redirect("activity_detail", pk=activity.pk)
     else:
         initial = {}
@@ -566,6 +595,7 @@ def review_activity(request, pk):
         "form": form,
         "activity": activity,
         "editing": rating is not None,
+        "after_upload": after_upload,
     })
 
 

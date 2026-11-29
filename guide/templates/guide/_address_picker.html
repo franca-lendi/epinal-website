@@ -51,6 +51,7 @@ Adresse suchen + Karte. Wird in add_activity.html eingebunden.
     {{ form.longitude }}
 </div>
 
+{% blocktranslate asvar osm_credit %}<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende{% endblocktranslate %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -59,12 +60,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const EPINAL = [48.1724, 6.4496];  // Zentrum von Épinal (Breite, Länge)
 
     // Texte für JavaScript (übersetzt, escapejs wegen Apostrophen im Französischen)
-    const T_OSM_CREDIT = "{% autoescape off %}{% filter escapejs %}{% blocktranslate with link='<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' %}{{ link }}-Mitwirkende{% endblocktranslate %}{% endfilter %}{% endautoescape %}";
-    const T_POINT_SET = "{% autoescape off %}{% filter escapejs %}{% translate "Ort gewählt. Du kannst die Nadel verschieben, falls sie nicht ganz stimmt." %}{% endfilter %}{% endautoescape %}";
-    const T_CHOOSE = "{% autoescape off %}{% filter escapejs %}{% translate "Wähle einen Vorschlag." %}{% endfilter %}{% endautoescape %}";
-    const T_NOT_FOUND = "{% autoescape off %}{% filter escapejs %}{% translate "Keine Adresse gefunden. Du kannst auch auf die Karte klicken." %}{% endfilter %}{% endautoescape %}";
-    const T_OFFLINE = "{% autoescape off %}{% filter escapejs %}{% translate "Adresssuche gerade nicht erreichbar. Tippe die Adresse von Hand und klicke den Ort auf der Karte an." %}{% endfilter %}{% endautoescape %}";
-    const T_CHOOSE_OR_CLICK = "{% autoescape off %}{% filter escapejs %}{% translate "Wähle einen Vorschlag oder klicke auf die Karte." %}{% endfilter %}{% endautoescape %}";
+    const T_OSM_CREDIT = "{{ osm_credit|escapejs }}";
+    const T_POINT_SET = "{% autoescape off %}{% filter escapejs %}{% translate 'Ort gewählt. Du kannst die Nadel verschieben, falls sie nicht ganz stimmt.' %}{% endfilter %}{% endautoescape %}";
+    const T_CHOOSE = "{% autoescape off %}{% filter escapejs %}{% translate 'Wähle einen Vorschlag.' %}{% endfilter %}{% endautoescape %}";
+    const T_NOT_FOUND = "{% autoescape off %}{% filter escapejs %}{% translate 'Keine Adresse gefunden. Du kannst auch auf die Karte klicken.' %}{% endfilter %}{% endautoescape %}";
+    const T_OFFLINE = "{% autoescape off %}{% filter escapejs %}{% translate 'Adresssuche gerade nicht erreichbar. Tippe die Adresse von Hand und klicke den Ort auf der Karte an.' %}{% endfilter %}{% endautoescape %}";
+    const T_CHOOSE_OR_CLICK = "{% autoescape off %}{% filter escapejs %}{% translate 'Wähle einen Vorschlag oder klicke auf die Karte.' %}{% endfilter %}{% endautoescape %}";
 
     const input = document.getElementById("{{ form.address.id_for_label }}");
     const list = document.getElementById("addressSuggestions");

@@ -77,7 +77,8 @@ class GuideTests(TestCase):
         self.client.login(username="anna", password="geheim12345")
         response = self.client.post(reverse("add_activity"), self.form_data(photos=fake_photo()))
         activity = Activity.objects.get(title="Patinoire")
-        self.assertRedirects(response, reverse("my_uploads"))
+        # NEU: nach dem Senden geht gleich die Bewertung auf
+        self.assertRedirects(response, reverse("review_activity", args=[activity.pk]) + "?neu=1", fetch_redirect_response=False)
         self.assertEqual(activity.status, "pending")
 
         # noch nicht bei den Aktivitäten, aber bei «Deine Uploads» mit Hinweis
@@ -1051,21 +1052,14 @@ class PriceAndPhotosTests(TestCase):
         self.assertEqual(gallery[0]["url"], activity.image.url)  # Titelbild zuerst
         self.assertContains(response, "1</span> / 3")
 
-    def test_mask_name(self):
-        from .templatetags.guide_extras import mask_name
-        self.assertEqual(mask_name("franca"), "fr***")
-        self.assertEqual(mask_name("Bo"), "B***")
-        self.assertEqual(mask_name(""), "***")
-
-    def test_review_shows_masked_name(self):
+    def test_review_shows_full_name(self):
         self.client.post(reverse("add_activity"), self.data())
         activity = Activity.objects.get()
         Activity.objects.update(status="published")
         ben = User.objects.create_user("benjamin", "b@test.ch", "geheim12345")
         Rating.objects.create(user=ben, activity=activity, rating=4, title="Super")
         response = self.client.get(reverse("activity_detail", args=[activity.pk]))
-        self.assertContains(response, "be***")
-        self.assertNotContains(response, "benjamin")
+        self.assertContains(response, "benjamin")  # ganzer Name (nicht mehr abgekürzt)
 
 
 class ReturnAndNotificationTests(TestCase):
@@ -1285,8 +1279,12 @@ class DistanceFilterTests(TestCase):
         self.assertContains(response, "Distanz (bis 1 km)")
 
     def test_bigger_radius(self):
-        titles, _ = self.titles(dist=10, **{"from": "gare"})
+        titles, _ = self.titles(dist=5, **{"from": "gare"})
         self.assertEqual(set(titles), {"Beim Bahnhof", "Basilique", "Golbey"})
+        titles, _ = self.titles(dist="2.5", **{"from": "gare"})  # halbe km gehen auch
+        self.assertEqual(set(titles), {"Beim Bahnhof", "Basilique", "Golbey"})
+        titles, _ = self.titles(dist=10, **{"from": "gare"})     # ganz rechts = egal
+        self.assertEqual(len(titles), 5)
 
     def test_from_my_location(self):
         titles, _ = self.titles(dist=1, lat="48.0731", lng="6.8781", **{"from": "me"})
@@ -1299,7 +1297,7 @@ class DistanceFilterTests(TestCase):
         self.assertEqual(len(titles), 5)
 
     def test_unknown_distance_ignored(self):
-        titles, _ = self.titles(dist=7, **{"from": "gare"})
+        titles, _ = self.titles(dist="quatsch", **{"from": "gare"})
         self.assertEqual(len(titles), 5)
 
 
@@ -1486,3 +1484,74 @@ class OpenNowTests(TestCase):
         self.assertFalse(self.bar.is_open_at(self.at(saturday, "03:00")))
         self.assertTrue(self.tankstelle.is_open_at(self.at(saturday, "04:00")))
         self.assertIsNone(self.park.is_open_at(self.at(saturday, "04:00")))
+
+
+class AdminPublishesDirectlyTests(TestCase):
+    """NEU: der Admin muss sich nicht selbst freigeben"""
+
+    def setUp(self):
+        self.admin = User.objects.create_user("chefin", "c@test.ch", "geheim12345", is_staff=True)
+        self.client.force_login(self.admin)
+        self.sport = Category.objects.get(name="Sport & Bewegung")
+        location = Location.objects.create(city="Épinal", latitude="48.17", longitude="6.45", address="Rue 1")
+        self.activity = Activity.objects.create(user=self.admin, location=location, title="X", description="x",
+                                                status="returned", return_note="Foto", image="activities/a.jpg")
+        self.activity.categories.set([self.sport])
+        self.data = {"title": "X", "main_1": self.sport.pk, "description": "x", "address": "Rue 1", "city": "Épinal",
+                     "latitude": "48.17", "longitude": "6.45", "price_level": "0"}
+
+    def test_admin_send_publishes(self):
+        response = self.client.post(reverse("edit_activity", args=[self.activity.pk]), self.data)
+        self.activity.refresh_from_db()
+        self.assertEqual(self.activity.status, "published")
+        self.assertEqual(self.activity.return_note, "")
+        # danach geht gleich die Bewertung auf (noch nicht bewertet)
+        self.assertRedirects(response, reverse("review_activity", args=[self.activity.pk]) + "?neu=1")
+
+    def test_admin_draft_stays(self):
+        self.client.post(reverse("edit_activity", args=[self.activity.pk]), {**self.data, "save_draft": ""})
+        self.activity.refresh_from_db()
+        self.assertEqual(self.activity.status, "returned")
+
+    def test_after_send_review_opens(self):
+        response = self.client.post(reverse("edit_activity", args=[self.activity.pk]), self.data)
+        self.assertRedirects(response, reverse("review_activity", args=[self.activity.pk]) + "?neu=1")
+
+
+@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+class ReviewAfterUploadTests(TestCase):
+    """NEU: nach dem Senden geht gleich die Bewertung auf"""
+
+    def setUp(self):
+        self.anna = User.objects.create_user("anna", "anna@test.ch", "geheim12345")
+        self.ben = User.objects.create_user("ben", "ben@test.ch", "geheim12345")
+        self.client.force_login(self.anna)
+        self.sport = Category.objects.get(name="Sport & Bewegung")
+
+    def send(self, **extra):
+        data = {"title": "Halle", "main_1": self.sport.pk, "description": "x", "address": "Rue 1", "city": "Épinal",
+                "latitude": "48.17", "longitude": "6.45", "price_level": "1", "photos": fake_photo()}
+        data.update(extra)
+        return self.client.post(reverse("add_activity"), data)
+
+    def test_send_opens_review(self):
+        response = self.send()
+        activity = Activity.objects.get()
+        self.assertRedirects(response, reverse("review_activity", args=[activity.pk]) + "?neu=1")
+        page = self.client.get(response.url)
+        self.assertContains(page, "Danke fürs Hinzufügen!")
+        from .forms import last_12_months
+        response = self.client.post(reverse("review_activity", args=[activity.pk]), {
+            "rating": "4", "visited": last_12_months()[0][0], "title": "Gut", "confirm": "on"})
+        self.assertRedirects(response, reverse("my_uploads"))
+        self.assertEqual(Rating.objects.get().activity, activity)
+
+    def test_draft_does_not_open_review(self):
+        response = self.send(save_draft="")
+        self.assertRedirects(response, reverse("my_uploads"))
+
+    def test_others_cannot_review_pending(self):
+        self.send()
+        activity = Activity.objects.get()
+        self.client.force_login(self.ben)
+        self.assertEqual(self.client.get(reverse("review_activity", args=[activity.pk])).status_code, 404)
