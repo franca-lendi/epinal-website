@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 
+from .images import shrink
 from .models import WEEKDAYS, Activity, ActivityImage, Category, ContactMessage, Report, SiteInfo
 
 
@@ -450,7 +451,7 @@ def check_photos(photos):
     for photo in photos:
         if photo.size > MAX_PHOTO_SIZE:
             raise forms.ValidationError(_("%(name)s ist grösser als 10 MB.") % {"name": photo.name})
-    return photos
+    return [shrink(photo) for photo in photos]  # NEU: verkleinern, siehe images.py
 
 
 class PhotoForm(forms.Form):

@@ -54,7 +54,7 @@ class ContactMessageAdmin(admin.ModelAdmin):
     def reply_link(self, message):
         from urllib.parse import quote
         from django.utils.html import format_html
-        subject = f"Re: {message.get_topic_display()} (Épinal Guide)"
+        subject = f"Re: {message.get_topic_display()} (Épinal à la carte)"
         quoted = "\n".join("> " + line for line in message.message.splitlines())
         body = f"Hallo {message.name}\n\n\n\n---\nDeine Nachricht vom {message.created_at:%d.%m.%Y}:\n{quoted}"
         url = f"mailto:{message.email}?subject={quote(subject)}&body={quote(body)}"

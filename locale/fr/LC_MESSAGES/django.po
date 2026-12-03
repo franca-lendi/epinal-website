@@ -2009,3 +2009,9 @@ msgstr "La date de fin ne peut pas être avant la date de début."
 
 msgid "%(start)s bis %(end)s"
 msgstr "du %(start)s au %(end)s"
+
+msgid "Noch nichts vor?"
+msgstr "Rien de prévu ?"
+
+msgid "Such dir was aus."
+msgstr "Choisis ta sortie."

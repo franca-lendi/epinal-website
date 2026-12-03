@@ -33,13 +33,28 @@ DEEPL_API_KEY = os.environ.get("DEEPL_API_KEY", "")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-@n!v-&ss1d2c@yu+o5rse)txbz2hy*41o29$acx+*-ubez=nw4'
+# NEU: Einstellungen für den Server kommen aus der Datei .env (siehe oben).
+# Auf dem Laptop gibt es keine .env-Werte dafür, dann gelten die Werte zum Testen.
+# Auf dem Server stehen in .env z.B.:
+#   DJANGO_SECRET_KEY=langer-zufälliger-text
+#   DJANGO_DEBUG=0
+#   DJANGO_ALLOWED_HOSTS=allepinal.eu.pythonanywhere.com
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY",
+    'django-insecure-@n!v-&ss1d2c@yu+o5rse)txbz2hy*41o29$acx+*-ubez=nw4',  # nur zum Testen auf dem Laptop
+)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"  # Server: 0 = keine Fehlerseiten mit Code für Besucher
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
+CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h not in ("127.0.0.1", "localhost")]
+
+if not DEBUG:
+    # NEU: nur auf dem Server: Cookies nur über HTTPS schicken, http:// auf https:// umleiten
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")  # der Server sagt Django, dass es HTTPS war
 
 
 # Application definition
@@ -149,6 +164,7 @@ LOCALE_PATHS = [BASE_DIR / 'locale']
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # NEU: hier sammelt  python manage.py collectstatic  alles für den Server
 
 
 # Hochgeladene Fotos
@@ -171,4 +187,4 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'activities'
-LOGOUT_REDIRECT_URL = 'activities'
+LOGOUT_REDIRECT_URL = 'activities'

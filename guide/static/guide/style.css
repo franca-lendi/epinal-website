@@ -143,8 +143,12 @@ strong, b, .badge {
 .language-switch .language-button:hover { opacity: 1; }
 
 @media (max-width: 768px) {
-    .top-bar { grid-template-columns: 1fr; text-align: center; gap: 0.5rem; }
-    .tagline, .top-links { display: none; }
+    /* NEU: auf dem Handy untereinander: Name, Slogan, Über mich und Kontakt (vorher ausgeblendet) */
+    .top-bar { grid-template-columns: 1fr; text-align: center; gap: 0.35rem; padding: 1rem; }
+    .logo { order: 1; font-size: 1.6rem; }
+    .tagline { order: 2; font-size: 0.85rem; }
+    .tagline br { display: none; }   /* Slogan auf einer Zeile */
+    .top-links { order: 3; justify-content: center; font-size: 0.9rem; }
 }
 
 main { max-width: 1400px; margin: 0 auto; padding: 3rem; }

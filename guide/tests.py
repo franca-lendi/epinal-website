@@ -1668,3 +1668,22 @@ class EventDatesTests(TestCase):
         activity.save()
         response = self.client.get(reverse("activity_detail", args=[activity.pk]))
         self.assertContains(response, "20. November 2026 bis 15. Dezember 2026")
+
+
+class ShrinkPhotoTests(TestCase):
+    """NEU: grosse Fotos werden beim Hochladen verkleinert"""
+
+    def test_big_photo_is_shrunk(self):
+        from .images import shrink
+        buffer = io.BytesIO()
+        PILImage.new("RGB", (4000, 3000), "blue").save(buffer, "JPEG")
+        big = SimpleUploadedFile("gross.jpeg", buffer.getvalue(), content_type="image/jpeg")
+        small = shrink(big)
+        with PILImage.open(small) as image:
+            self.assertEqual(max(image.size), 1600)
+        self.assertTrue(small.name.endswith(".jpg"))
+
+    def test_not_an_image_stays(self):
+        from .images import shrink
+        fake = SimpleUploadedFile("x.jpg", b"kein bild", content_type="image/jpeg")
+        self.assertEqual(shrink(fake).read(), b"kein bild")

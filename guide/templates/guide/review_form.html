@@ -1,7 +1,7 @@
 {% extends "guide/base.html" %}
 {% load i18n %}
 
-{% block title %}{% blocktranslate with title=activity.display_title %}Bewerten: {{ title }}{% endblocktranslate %} – Épinal Guide{% endblock %}
+{% block title %}{% blocktranslate with title=activity.display_title %}Bewerten: {{ title }}{% endblocktranslate %} · Épinal à la carte{% endblock %}
 
 {% block content %}
 <div class="row g-5 review-page">
@@ -16,7 +16,7 @@
 
         <div class="card mt-4 review-target">
             {% if activity.image %}
-                <img src="{{ activity.image.url }}" class="card-img-top" alt="{{ activity.display_title }}">
+                <img src="{{ activity.image.url }}" style="object-position: {{ activity.image_position }};" class="card-img-top" alt="{{ activity.display_title }}">
             {% else %}
                 <div class="card-img-top img-placeholder"><i class="bi bi-image"></i></div>
             {% endif %}
