@@ -32,7 +32,7 @@
             {% elif user.is_staff %}
                 <p class="text-muted mt-3 mb-1">{% translate "Noch kein Name. Klick oben auf «Bearbeiten»." %}</p>
             {% endif %}
-            {% if info.tagline %}<p class="text-muted">{{ info.tagline }}</p>{% endif %}
+            {% if info.display_tagline %}<p class="text-muted">{{ info.display_tagline }}</p>{% endif %}
 
             <!-- Links zu mir, nur wenn ausgefüllt -->
             <div class="d-flex justify-content-center gap-3 fs-4">
@@ -44,8 +44,8 @@
 
         <!-- Rechts: Text -->
         <div class="col-md-8">
-            {% if info.intro %}<h2 class="about-intro">{{ info.intro }}</h2>{% endif %}
-            <div class="about-text">{{ info.text|linebreaks }}</div>
+            {% if info.display_intro %}<h2 class="about-intro">{{ info.display_intro }}</h2>{% endif %}
+            <div class="about-text">{{ info.display_text|linebreaks }}</div>
 
             <!-- Zahlen zur Website (zählt die Datenbank automatisch) -->
             <div class="row g-3 mt-4">

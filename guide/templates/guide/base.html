@@ -19,7 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 
     <!-- Eigenes CSS (?v=2 erhöhen, wenn der Browser alte Änderungen zeigt) -->
-    <link rel="stylesheet" href="{% static 'guide/style.css' %}?v=66">
+    <link rel="stylesheet" href="{% static 'guide/style.css' %}?v=67">
 </head>
 
 <body class="colored-page {% block body_class %}{% endblock %}">  <!-- colored-page = Salbei-Hintergrund auf allen Seiten; einzelne Seiten können weitere Klassen setzen -->
@@ -40,10 +40,7 @@
     <div class="nav-left">
         <a href="{% url 'activities' %}" aria-label="{% translate "Aktivitäten" %}"
            class="{% if request.resolver_match.url_name == 'activities' %}active{% endif %}">
-            <i class="bi bi-compass me-1"></i>
-            <i class="bi bi-list-stars me-1"></i>
-            <i class="bi bi-list-task me-1"></i>
-            <i class="bi bi-list-ul me-lg-2"></i>
+            <i class="bi bi-list-task me-lg-2"></i>
             <span class="d-none d-lg-inline">{% translate "Aktivitäten" %}</span>
         </a>
 

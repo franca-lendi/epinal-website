@@ -826,6 +826,24 @@ class AboutContactTests(TestCase):
         self.assertContains(contact, "ich@test.ch")
         self.assertContains(contact, "@epinalguide")
 
+    def test_about_french_text_only_in_french(self):
+        # NEU: eigener französischer Text erscheint nur, wenn die Website auf FR gestellt ist
+        info = SiteInfo.load()
+        info.text_fr, info.intro_fr, info.tagline_fr = "Je m'appelle Franca.", "Salut !", "A créé le site"
+        info.save()
+        german = self.client.get(reverse("about"))
+        self.assertContains(german, "Austausch in Épinal")
+        self.assertNotContains(german, "Salut !")
+        self.client.cookies["django_language"] = "fr"
+        french = self.client.get(reverse("about"))
+        self.assertContains(french, "Salut !")
+        self.assertContains(french, "A créé le site")
+        self.assertNotContains(french, "Austausch in Épinal")
+
+    def test_about_french_empty_shows_german(self):
+        self.client.cookies["django_language"] = "fr"
+        self.assertContains(self.client.get(reverse("about")), "Austausch in Épinal")
+
     def test_contact_form_saves_message(self):
         response = self.client.post(reverse("contact"), {
             "name": "Lea", "email": "lea@test.ch", "topic": "tip", "message": "Kennt ihr das Café X?", "website": "",

@@ -303,6 +303,10 @@ class SiteInfo(models.Model):
         "und andere Orte bewerten.\n\n"
         "Programmiert habe ich alles selbst mit Python und Django, im Rahmen meiner Maturaarbeit."
     ))
+    # NEU: eigener französischer Text (nicht von DeepL). Leer = der deutsche Text wird gezeigt.
+    tagline_fr = models.CharField("Zeile unter dem Namen (Französisch)", max_length=150, blank=True)
+    intro_fr = models.CharField("Begrüssung (Französisch)", max_length=200, blank=True)
+    text_fr = models.TextField("Text über mich (Französisch)", blank=True)
     email = models.EmailField("E-Mail", blank=True)
     instagram = models.CharField("Instagram (ohne @)", max_length=60, blank=True)
     other_link = models.URLField("Weiterer Link (z.B. GitHub)", blank=True)
@@ -319,6 +323,22 @@ class SiteInfo(models.Model):
         # Gibt immer dieselbe Zeile zurück und legt sie beim ersten Mal an
         info, _created = cls.objects.get_or_create(pk=1)
         return info
+
+    # NEU: Ist die Website auf Französisch gestellt und gibt es einen französischen Text, wird dieser gezeigt
+    def _pick(self, german, french):
+        return french if french and (get_language() or "").startswith("fr") else german
+
+    @property
+    def display_tagline(self):
+        return self._pick(self.tagline, self.tagline_fr)
+
+    @property
+    def display_intro(self):
+        return self._pick(self.intro, self.intro_fr)
+
+    @property
+    def display_text(self):
+        return self._pick(self.text, self.text_fr)
 
 
 # NEU: Nachrichten aus dem Kontaktformular (im Admin lesbar)

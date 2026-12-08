@@ -570,13 +570,16 @@ class ReportForm(forms.ModelForm):
 class SiteInfoForm(forms.ModelForm):
     class Meta:
         model = SiteInfo
-        fields = ["photo", "name", "tagline", "intro", "text", "email", "instagram", "other_link"]
+        fields = ["photo", "name", "tagline", "intro", "text", "tagline_fr", "intro_fr", "text_fr",
+                  "email", "instagram", "other_link"]
         widgets = {
             "photo": forms.FileInput(attrs={"accept": "image/*"}),
             "text": forms.Textarea(attrs={"rows": 10}),
+            "text_fr": forms.Textarea(attrs={"rows": 10}),
         }
         help_texts = {
             "text": _("Leere Zeile = neuer Absatz."),
+            "text_fr": _("Leere Zeile = neuer Absatz."),
             "email": _("Erscheint auf der Kontaktseite. Leer lassen, wenn du sie nicht zeigen willst."),
         }
 

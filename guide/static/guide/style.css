@@ -136,7 +136,7 @@ strong, b, .badge {
 .login-btn:hover { background: var(--grey-tint); color: var(--dark); border-color: var(--dark); }
 
 /* Sprache wechseln (DE / FR) */
-.language-button { background: none; border: none; cursor: pointer; }
+.language-button { background: none; border: none; cursor: pointer; color: var(--text); -webkit-appearance: none; appearance: none; }
 .language-switch { display: flex; align-items: center; gap: 0.35rem; margin: 0; }
 .language-switch .language-button { padding: 0; opacity: 0.5; }
 .language-switch .language-button.is-active { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
@@ -328,7 +328,9 @@ main { max-width: 1400px; margin: 0 auto; padding: 3rem; }
 .map-list-item.active { border-color: var(--main); }
 
 .card-img-wrapper { position: relative; }
-.card-img-wrapper img { height: 180px; object-fit: cover; }
+/* NEU: Verhältnis 2:1 statt fester Höhe, so stimmt der Ausschnitt bei jeder Fensterbreite (gleich wie .cover-frame) */
+.card-img-wrapper img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
+.card-img-wrapper .img-placeholder { height: auto; aspect-ratio: 2 / 1; }
 .card-menu { position: absolute; top: 10px; right: 10px; z-index: 2; }   /* «...» auf der Upload-Karte */
 
 /* Platzhalter, wenn kein Foto da ist */

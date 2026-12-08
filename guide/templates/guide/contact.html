@@ -19,7 +19,7 @@
             {% endif %}
             <div>
                 {% if info.name %}<div class="fw-semibold">{{ info.name }}</div>{% endif %}
-                {% if info.tagline %}<div class="small text-muted">{{ info.tagline }}</div>{% endif %}
+                {% if info.display_tagline %}<div class="small text-muted">{{ info.display_tagline }}</div>{% endif %}
                 <a href="{% url 'about' %}" class="small">{% translate "Mehr über mich" %}</a>
             </div>
         </div>
