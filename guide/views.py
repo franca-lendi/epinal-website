@@ -295,6 +295,7 @@ def activities(request):
         "date_to": date_to,
         "active": active,
         "any_filter": query or any(active.values()),
+        "filter_count": sum(1 for value in active.values() if value),  # NEU: Zahl am Filter-Knopf
     })
 
 

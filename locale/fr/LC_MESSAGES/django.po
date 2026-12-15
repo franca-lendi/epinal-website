@@ -2015,3 +2015,12 @@ msgstr "Rien de prévu ?"
 
 msgid "Such dir was aus."
 msgstr "Choisis ta sortie."
+
+msgid "Menü"
+msgstr "Menu"
+
+msgid "Filter"
+msgstr "Filtres"
+
+msgid "Filter ein- oder ausblenden"
+msgstr "Afficher ou masquer les filtres"

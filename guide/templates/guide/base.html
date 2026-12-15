@@ -1,5 +1,6 @@
-{% load static i18n %}
+{% load static i18n guide_extras %}
 {% get_current_language as LANGUAGE_CODE %}
+{% nav_categories as nav_cats %}  {# NEU: Hauptkategorien für die Aufklappliste bei «Aktivitäten» (guide/templatetags/guide_extras.py) #}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
@@ -19,16 +20,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 
     <!-- Eigenes CSS (?v=2 erhöhen, wenn der Browser alte Änderungen zeigt) -->
-    <link rel="stylesheet" href="{% static 'guide/style.css' %}?v=67">
+    <link rel="stylesheet" href="{% static 'guide/style.css' %}?v=82">
 </head>
 
-<body class="colored-page {% block body_class %}{% endblock %}">  <!-- colored-page = Salbei-Hintergrund auf allen Seiten; einzelne Seiten können weitere Klassen setzen -->
+<body class="colored-page {% block body_class %}{% endblock %}">  <!-- colored-page = farbiger Hintergrund. NEU: Seiten setzen im Block body_class ihre Farbe: nichts = blau, section-red = rot (Favoriten), section-green = grün (Deine Uploads) -->
 
     <!-- Obere Zeile (verschwindet beim Scrollen) -->
     <div class="top-bar px-3 px-md-4 px-xl-5 py-3 py-md-4">
-        <!-- NEU: Slogan und Name der Website (logo.png war leer, deshalb Name als Text) -->
+        <!-- NEU: Slogan und Logo der Website (logo.png liegt in guide/static/guide/) -->
         <p class="tagline">{% translate "Noch nichts vor?" %} <br>{% translate "Such dir was aus." %}</p>
-        <a href="{% url 'activities' %}" class="logo">Épinal à la carte</a>
+        <a href="{% url 'activities' %}" class="logo" aria-label="Épinal à la carte"><img src="{% static 'guide/logo.png' %}?v=2" alt="Épinal à la carte" width="631" height="300"></a>
         <div class="top-links">
             <a href="{% url 'about' %}">{% translate "Über mich" %}</a>
             <a href="{% url 'contact' %}">{% translate "Kontakt" %}</a>
@@ -38,22 +39,72 @@
 <!-- Navigation (bleibt oben kleben) -->
 <nav class="main-nav px-3 px-md-4 px-xl-5">
     <div class="nav-left">
-        <a href="{% url 'activities' %}" aria-label="{% translate "Aktivitäten" %}"
-           class="{% if request.resolver_match.url_name == 'activities' %}active{% endif %}">
-            <i class="bi bi-list-task me-lg-2"></i>
-            <span class="d-none d-lg-inline">{% translate "Aktivitäten" %}</span>
-        </a>
+        <!-- NEU: Menü zum Aufklappen, nur sichtbar, wenn die Knöpfe nicht mehr nebeneinander passen (Skript unten) -->
+        <div class="dropdown nav-menu">
+            <!-- data-bs-auto-close="outside": das Menü bleibt offen, wenn man darin die Kategorien aufklappt -->
+            <button type="button" class="nav-menu-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                <i class="bi bi-list me-2"></i>{% translate "Menü" %}
+            </button>
+            <ul class="dropdown-menu">
+                <!-- NEU: jede Zeile in ihrer Farbe (nav-row + nav-blue/red/green). Der Pfeil neben «Aktivitäten» klappt die Kategorien auf. -->
+                <li class="nav-row nav-blue d-flex align-items-center">
+                    <a class="dropdown-item" href="{% url 'activities' %}"><i class="bi bi-list-task me-2"></i>{% translate "Aktivitäten" %}</a>
+                    <button type="button" class="nav-sub-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#menuCats"
+                            aria-expanded="false" aria-controls="menuCats" aria-label="{% translate "Kategorien" %}">
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                </li>
+                <li>
+                    <div class="collapse" id="menuCats">
+                        {% for category in nav_cats %}
+                            <a class="dropdown-item nav-sub-item" href="{% url 'activities' %}?category={{ category.id }}">{{ category.display_name }}</a>
+                        {% endfor %}
+                    </div>
+                </li>
+                <li class="nav-row nav-red"><a class="dropdown-item" href="{% url 'favorites' %}"><i class="bi bi-heart-fill nav-heart me-2"></i>{% translate "Favoriten" %}</a></li>
+                <li class="nav-row nav-green"><a class="dropdown-item" href="{% url 'my_uploads' %}"><i class="bi bi-upload me-2"></i>{% translate "Deine Uploads" %}{% if unread_notifications %} <span class="badge rounded-pill nav-count ms-1">{{ unread_notifications }}</span>{% endif %}</a></li>
+                {% if user.is_staff %}
+                    <li class="nav-row nav-grey"><a class="dropdown-item" href="{% url 'moderation' %}"><i class="bi bi-shield-check me-2"></i>{% translate "Prüfen" %}{% if moderation_count %} <span class="badge rounded-pill nav-count ms-1">{{ moderation_count }}</span>{% endif %}</a></li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <!-- NEU: drei farbige Knöpfe (nav-tab): Aktivitäten blau, Favoriten rot, Deine Uploads grün (style.css ganz unten).
+             «Aktivitäten» hat eine Aufklappliste mit allen Kategorien. Ein Klick auf eine Kategorie öffnet
+             die Aktivitäten schon gefiltert (?category=...), genau wie der Filter «Kategorie».
+             Der Knopf selbst ist ein normaler Link: ein Klick öffnet immer die Seite mit allen Aktivitäten.
+             Die Liste klappt der kleine Pfeil daneben auf, mit der Maus auch schon das Darüberfahren (Skript unten).
+             strategy fixed: sonst schneidet .nav-left (overflow) die Liste ab. reference parent: Liste unter dem ganzen Knopf. -->
+        <div class="dropdown nav-cats">
+            <a href="{% url 'activities' %}" aria-label="{% translate "Aktivitäten" %}"
+               class="nav-tab nav-blue {% if request.resolver_match.url_name in 'home activities' %}active{% endif %}">
+                <i class="bi bi-list-task me-2"></i>
+                <span>{% translate "Aktivitäten" %}</span>
+            </a>
+            <button type="button" class="nav-tab nav-blue nav-arrow {% if request.resolver_match.url_name in 'home activities' %}active{% endif %}"
+                    data-bs-toggle="dropdown" data-bs-reference="parent" data-bs-popper-config='{"strategy":"fixed"}'
+                    aria-expanded="false" aria-label="{% translate "Kategorien" %}">
+                <i class="bi bi-chevron-down nav-caret"></i>
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item nav-all" href="{% url 'activities' %}">{% translate "Alle Aktivitäten" %}</a></li>
+                <li><hr class="dropdown-divider"></li>
+                {% for category in nav_cats %}
+                    <li><a class="dropdown-item" href="{% url 'activities' %}?category={{ category.id }}">{{ category.display_name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
 
         <a href="{% url 'favorites' %}" aria-label="{% translate "Favoriten" %}"
-           class="{% if request.resolver_match.url_name == 'favorites' %}active{% endif %}">
+           class="nav-tab nav-red {% if request.resolver_match.url_name == 'favorites' %}active{% endif %}">
             <!-- NEU: das gleiche rote Herz wie beim Speichern -->
-            <i class="bi bi-heart-fill nav-heart me-lg-2"></i>
-            <span class="d-none d-lg-inline">{% translate "Favoriten" %}</span>
+            <i class="bi bi-heart-fill nav-heart me-2"></i>
+            <span>{% translate "Favoriten" %}</span>
         </a>
 
         <a href="{% url 'my_uploads' %}" aria-label="{% translate "Deine Uploads" %}{% if unread_notifications %}, {{ unread_notifications }} {% translate "neue Mitteilungen" %}{% endif %}"
-           class="{% if request.resolver_match.url_name in 'my_uploads add_activity edit_activity' %}active{% endif %}">
-            <i class="bi bi-upload me-lg-2"></i><span class="d-none d-lg-inline">{% translate "Deine Uploads" %}</span>
+           class="nav-tab nav-green {% if request.resolver_match.url_name in 'my_uploads add_activity edit_activity' %}active{% endif %}">
+            <i class="bi bi-upload me-2"></i><span>{% translate "Deine Uploads" %}</span>
             <!-- NEU: neue Mitteilungen (freigegeben, zurückgeschickt ...) poppen bei «Deine Uploads» auf -->
             {% if unread_notifications %}<span class="badge rounded-pill nav-count ms-1" title="{% translate "Neue Mitteilungen" %}">{{ unread_notifications }}</span>{% endif %}
         </a>
@@ -61,8 +112,8 @@
         {% if user.is_staff %}
             <!-- NEU: nur für den Admin, mit Zahl der offenen Dinge (aus guide/context_processors.py) -->
             <a href="{% url 'moderation' %}" aria-label="{% translate "Prüfen" %}"
-               class="{% if request.resolver_match.url_name == 'moderation' %}active{% endif %}">
-                <i class="bi bi-shield-check me-lg-2"></i><span class="d-none d-lg-inline">{% translate "Prüfen" %}</span>
+               class="nav-tab nav-grey {% if request.resolver_match.url_name == 'moderation' %}active{% endif %}">
+                <i class="bi bi-shield-check me-2"></i><span>{% translate "Prüfen" %}</span>
                 {% if moderation_count %}<span class="badge rounded-pill nav-count ms-1">{{ moderation_count }}</span>{% endif %}
             </a>
         {% endif %}
@@ -372,6 +423,42 @@ document.addEventListener("submit", async function (e) {
     {% endif %}
 
     <!-- Platz für Skripte einzelner Seiten -->
+    <script>
+    // NEU: Passen die Knöpfe Aktivitäten, Favoriten, Deine Uploads nicht mehr nebeneinander,
+    // bekommt die Navigation die Klasse "is-compact": dann erscheint stattdessen das Menü zum Aufklappen.
+    (function () {
+        const nav = document.querySelector(".main-nav");
+        const left = nav && nav.querySelector(".nav-left");
+        if (!nav || !left) return;
+        function fit() {
+            nav.classList.remove("is-compact");
+            // NEU: die Farbfelder werden nicht schmaler (sonst wären sie nicht mehr gleich breit).
+            // Haben sie keinen Platz mehr, ragt der Inhalt über den Balken hinaus: das wird hier gemessen.
+            if (left.scrollWidth > left.clientWidth + 1 || nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("is-compact");
+        }
+        fit();
+        window.addEventListener("resize", fit);
+        window.addEventListener("load", fit);  // nach dem Laden der Schriften nochmals messen
+    })();
+
+    // NEU: Aufklappliste der Kategorien bei «Aktivitäten».
+    // Mit Maus: die Liste klappt schon beim Darüberfahren auf.
+    // Ohne Maus (Handy, Tablet) ändert dieses Skript nichts: dort klappt Bootstrap die Liste beim Antippen des Pfeils auf.
+    (function () {
+        const box = document.querySelector(".nav-cats");
+        if (!box || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        const arrow = box.querySelector(".nav-arrow");
+        const list = bootstrap.Dropdown.getOrCreateInstance(arrow);
+        let timer;
+        box.addEventListener("mouseenter", function () { clearTimeout(timer); list.show(); });
+        // kurz warten: zwischen Knopf und Liste ist ein kleiner Spalt
+        box.addEventListener("mouseleave", function () { timer = setTimeout(function () { list.hide(); }, 200); });
+        // Klick auf den Pfeil: die Liste ist durch das Darüberfahren schon offen, Bootstrap würde sie wieder zuklappen.
+        // Darum den Klick abfangen, bevor Bootstrap ihn sieht (true = ganz am Anfang, Bootstrap hört erst am document zu).
+        window.addEventListener("click", function (e) { if (arrow.contains(e.target)) e.stopPropagation(); }, true);
+    })();
+    </script>
+
     {% block scripts %}{% endblock %}
 
 </body>

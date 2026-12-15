@@ -1705,3 +1705,55 @@ class ShrinkPhotoTests(TestCase):
         from .images import shrink
         fake = SimpleUploadedFile("x.jpg", b"kein bild", content_type="image/jpeg")
         self.assertEqual(shrink(fake).read(), b"kein bild")
+
+
+class NavigationAndFilterButtonTests(TestCase):
+    """NEU: Menü zum Aufklappen in der Navigation, Filter hinter einem Knopf links der Suche"""
+
+    def test_activities_page(self):
+        response = self.client.get(reverse("activities"))
+        self.assertContains(response, 'id="filterPanel"')
+        self.assertContains(response, 'class="dropdown nav-menu"')
+        self.assertNotContains(response, '<i class="bi bi-plus-lg me-1"></i>')  # Knopf «Füge deine Aktivität hinzu» ist weg
+
+    def test_filter_count(self):
+        response = self.client.get(reverse("activities"), {"price": "1"})
+        self.assertEqual(response.context["filter_count"], 1)
+        self.assertContains(response, "filter-count")
+
+
+class NavigationColorTests(TestCase):
+    """NEU: drei Farben (blau, rot, grün) und Aufklappliste der Kategorien bei «Aktivitäten»"""
+
+    def setUp(self):
+        self.anna = User.objects.create_user("anna", "anna@test.ch", "geheim12345")
+
+    def test_three_colored_buttons(self):
+        response = self.client.get(reverse("activities"))
+        for name in ("nav-tab nav-blue", "nav-tab nav-red", "nav-tab nav-green"):
+            self.assertContains(response, name)
+
+    def test_activities_button_is_active_on_start_page(self):
+        for url in (reverse("home"), reverse("activities")):
+            self.assertContains(self.client.get(url), 'class="nav-tab nav-blue active"')
+
+    def test_page_colors(self):
+        self.assertNotContains(self.client.get(reverse("activities")), '<body class="colored-page section-')  # blau
+        self.client.login(username="anna", password="geheim12345")
+        self.assertContains(self.client.get(reverse("favorites")), '<body class="colored-page section-red">')
+        self.assertContains(self.client.get(reverse("my_uploads")), '<body class="colored-page section-green">')
+        self.assertContains(self.client.get(reverse("add_activity")), '<body class="colored-page section-green">')
+
+    def test_category_list_in_navigation(self):
+        sport = Category.objects.get(name="Sport & Bewegung")
+        fussball = Category.objects.get(name="Fussball")                    # Unterkategorie: nicht in der Liste
+        wasser = Category.objects.create(name="Wassersport", approved=False)  # Vorschlag: noch nicht in der Liste
+        response = self.client.get(reverse("about"))  # die Liste ist auf jeder Seite
+        self.assertContains(response, f'href="{reverse("activities")}?category={sport.pk}"')
+        self.assertNotContains(response, f"?category={fussball.pk}\"")
+        self.assertNotContains(response, f"?category={wasser.pk}\"")
+
+    def test_category_link_filters(self):
+        sport = Category.objects.get(name="Sport & Bewegung")
+        response = self.client.get(reverse("activities"), {"category": sport.pk})
+        self.assertEqual(response.context["active"]["category"], 1)

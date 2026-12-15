@@ -16,8 +16,17 @@
     <!-- gewählte Ansicht (Kacheln/Tabelle/Karte) beim Suchen und Filtern behalten -->
     <input type="hidden" name="view" value="{{ view }}">
 
-    <!-- Suchleiste + Aktivität hinzufügen -->
-    <div class="row g-2 mb-4 align-items-center">
+    <!-- NEU: Filter-Knopf links, daneben die Suchleiste (der Knopf «Füge deine Aktivität hinzu» ist weg).
+         Auf grossen Bildschirmen sind die Filter immer offen und der Knopf ist ausgeblendet (style.css). -->
+    <div class="row g-2 mb-3 align-items-center">
+        <div class="col-auto filter-toggle-col">
+            <button type="button" class="btn btn-lg filter-toggle" data-bs-toggle="collapse" data-bs-target="#filterPanel"
+                    aria-expanded="false" aria-controls="filterPanel" aria-label="{% translate "Filter ein- oder ausblenden" %}">
+                <i class="bi bi-sliders"></i>
+                <span class="filter-toggle-text">{% translate "Filter" %}</span>
+                {% if filter_count %}<span class="badge rounded-pill filter-count">{{ filter_count }}</span>{% endif %}
+            </button>
+        </div>
         <div class="col">
             <div class="input-group input-group-lg search-bar">
                 <span class="input-group-text bg-white">
@@ -34,14 +43,10 @@
                 <button type="submit" class="btn btn-outline-secondary px-4">{% translate "Suchen" %}</button>
             </div>
         </div>
-        <div class="col-12 col-md-auto">
-            <a href="{% url 'add_activity' %}" class="btn btn-outline-primary btn-lg w-100">
-                <i class="bi bi-plus-lg me-1"></i> {% translate "Füge deine Aktivität hinzu" %}
-            </a>
-        </div>
     </div>
 
-    <!-- Filter -->
+    <!-- Filter: aufklappbar über den Filter-Knopf -->
+    <div class="collapse" id="filterPanel">
     <div class="row g-2 mb-3">
 
         <!-- Kategorie -->
@@ -209,6 +214,7 @@
         </div>
 
     </div> <!-- Ende Filterzeile -->
+    </div> <!-- Ende filterPanel -->
 
     </form>
 
