@@ -9,7 +9,6 @@
     <!-- Links: grosse Frage und die Aktivität -->
     <div class="col-lg-4">
         {% if after_upload %}
-            <!-- NEU: gleich nach dem Hinzufügen -->
             <p class="text-muted mb-2">{% translate "Danke fürs Hinzufügen! Du warst ja schon dort:" %}</p>
         {% endif %}
         <h1 class="review-question">{% translate "Also, wie war dein Besuch?" %}</h1>
@@ -48,20 +47,17 @@
                 {% for error in form.rating.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
             </div>
 
-            <!-- Wann? -->
             <div class="mb-5">
                 <label for="{{ form.visited.id_for_label }}" class="fw-semibold mb-2 d-block">{{ form.visited.label }}</label>
                 {{ form.visited }}
             </div>
 
-            <!-- Titel (vor dem Text) -->
             <div class="mb-5">
                 <label for="{{ form.title.id_for_label }}" class="fw-semibold mb-2 d-block">{{ form.title.label }}</label>
                 {{ form.title }}
                 {% for error in form.title.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
             </div>
 
-            <!-- Text -->
             <div class="mb-5">
                 <label for="{{ form.text.id_for_label }}" class="fw-semibold mb-2 d-block">
                     {{ form.text.label }} <span class="text-muted small fw-normal">{% translate "(optional)" %}</span>
@@ -95,7 +91,7 @@
             </button>
 
             <p class="text-center mt-3">
-                <a href="{% if activity.status == 'published' %}{% url 'activity_detail' activity.pk %}{% else %}{% url 'my_uploads' %}{% endif %}" class="link-secondary small">{% translate "Später bewerten" %}</a>
+                <a href="{% if activity.status == 'published' %}{{ activity.get_absolute_url }}{% else %}{% url 'my_uploads' %}{% endif %}" class="link-secondary small">{% translate "Später bewerten" %}</a>
             </p>
         </form>
     </div>

@@ -3,7 +3,7 @@
 
 {% block title %}{% if activity %}{% translate "Aktivität bearbeiten" %}{% else %}{% translate "Aktivität hinzufügen" %}{% endif %} · Épinal à la carte{% endblock %}
 
-{% block body_class %}section-green{% endblock %}  {# NEU: gehört zu Deine Uploads, darum grün #}
+{% block body_class %}section-green{% endblock %}  {# gehört zu Deine Uploads, darum grün #}
 
 {% block content %}
 
@@ -29,23 +29,22 @@
         {% csrf_token %}
 
         {% if activity.status == "returned" and activity.return_note %}
-            <!-- NEU: was der Admin beim Zurückschicken geschrieben hat -->
+            <!-- Grund vom Admin beim Zurückschicken -->
             <div class="alert alert-warning"><strong>{% translate "Zurückgeschickt:" %}</strong> {{ activity.return_note }}</div>
         {% endif %}
         {% if form.non_field_errors %}
             <div class="alert alert-danger">{{ form.non_field_errors }}</div>
         {% endif %}
 
-        <!-- Schritt 1 -->
         <div id="step1">
             <h4 class="mb-3">{% translate "Standortinformationen" %}</h4>
             {% include "guide/_field.html" with field=form.title %}
-            <!-- NEU: bis zu 3 Kategorien, Haupt- oder Unterkategorie -->
+            <!-- bis zu 3 Kategorien -->
             {% include "guide/_category_picker.html" %}
-            <!-- NEU: Adresse mit Vorschlägen und Karte (füllt auch die Koordinaten aus) -->
+            <!-- Adresse mit Vorschlägen und Karte -->
             {% include "guide/_address_picker.html" %}
             {% include "guide/_field.html" with field=form.description %}
-            <!-- NEU: Preis als Stufe, Knöpfe statt Zahl -->
+            <!-- Preis als Knöpfe -->
             <div class="mb-3">
                 <div class="form-label">{{ form.price_level.label }}</div>
                 <div class="d-flex flex-wrap gap-2">
@@ -60,13 +59,13 @@
                 {% for error in form.price_level.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
             </div>
             {% include "guide/_field.html" with field=form.duration_minutes %}
-            <!-- NEU: Start- und Enddatum nebeneinander -->
+            <!-- Start- und Enddatum -->
             <div class="row g-2">
                 <div class="col-sm-6">{% include "guide/_field.html" with field=form.event_date %}</div>
                 <div class="col-sm-6">{% include "guide/_field.html" with field=form.event_end_date %}</div>
             </div>
-            <!-- NEU: Fotos. Man kann mehrmals auswählen (die Fotos werden gesammelt), mit dem Kreuz entfernen,
-                 eines als Titelbild wählen und beim Titelbild den Ausschnitt verschieben. JavaScript unten. -->
+            <!-- Fotos: man kann mehrmals auswählen, mit dem Kreuz entfernen, ein Titelbild wählen
+                 und den Ausschnitt verschieben (JavaScript unten) -->
             <div class="mb-3">
                 <div class="form-label">{{ form.photos.label }}</div>
                 <div id="photoList" class="photo-thumbs mb-2">
@@ -101,7 +100,6 @@
             <button type="button" id="toStep2" class="btn btn-dark rounded-pill px-4">{% translate "Speichern &amp; fortfahren" %}</button>
         </div>
 
-        <!-- Schritt 2 -->
         <div id="step2" class="d-none">
             <h4 class="mb-3">{% translate "Kontaktinformationen" %}</h4>
             {% include "guide/_field.html" with field=form.website %}
@@ -109,11 +107,11 @@
             {% include "guide/_field.html" with field=form.email %}
 
             <h4 class="mt-4 mb-3">{% translate "Anreise" %}</h4>
-            <!-- NEU: Haltestellen und Route kommen automatisch, hier nur Zusätzliches -->
+            <!-- Haltestellen kommen automatisch, hier nur Zusätzliches -->
             {% include "guide/_field.html" with field=form.transport_note %}
 
             <h4 class="mt-4 mb-3">{% translate "Öffnungszeiten" %}</h4>
-            <!-- NEU: pro Wochentag, mit Pause, geschlossen und 24/7 -->
+            <!-- pro Wochentag, mit Pause, geschlossen und 24/7 -->
             {% include "guide/_opening_hours.html" %}
 
             <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
@@ -164,7 +162,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
         }
-        // NEU: ohne Ort auf der Karte nicht weiter (Koordinaten braucht es für Distanz und Karte)
+        // ohne Ort auf der Karte nicht weiter (braucht es für Distanz und Karte)
         if (!document.getElementById("{{ form.latitude.id_for_label }}").value) {
             const address = document.getElementById("{{ form.address.id_for_label }}");
             address.setCustomValidity(T_ADDRESS_REQUIRED);
@@ -177,7 +175,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     document.getElementById("toStep1").addEventListener("click", () => show(1));
 
-    // ---------- NEU: Fotos sammeln, entfernen, Titelbild wählen, Ausschnitt verschieben ----------
+    // ---------- Fotos sammeln, entfernen, Titelbild und Ausschnitt ----------
     const photo = document.getElementById("{{ form.photos.id_for_label }}");
     const photoList = document.getElementById("photoList");
     const coverChoice = document.getElementById("{{ form.cover_choice.id_for_label }}");
@@ -312,7 +310,7 @@ document.addEventListener("DOMContentLoaded", function () {
         photo.addEventListener("change", () => hint.remove(), { once: true });
     });
 
-    // NEU: Kategorien. Pro Zeile Hauptkategorie wählen, darunter «Genauer?» nur für diese Hauptkategorie.
+    // Kategorien: pro Zeile Hauptkategorie wählen, darunter «Genauer?»
     const rows = Array.from(document.querySelectorAll(".category-row"));
     const addRowButton = document.getElementById("addCategoryRow");
 
@@ -329,7 +327,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
     function updateSubChoice(box, clicked) {
-        // NEU: mehrere Unterkategorien möglich. «Nein, allgemein» schliesst die anderen aus.
+        // mehrere Unterkategorien gehen, «Nein, allgemein» wählt die anderen ab
         const all = box.querySelector(".cat-all");
         const subs = Array.from(box.querySelectorAll(".cat-sub"));
         if (clicked === all) {
@@ -340,7 +338,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!subs.some(c => c.checked)) all.checked = true;  // nichts angetippt = allgemein
     }
     function blockChosenMains() {
-        // NEU: eine Hauptkategorie, die schon in einer anderen Zeile gewählt ist, ist hier ausgegraut
+        // was schon in einer anderen Zeile gewählt ist, ist ausgegraut
         const chosen = rows.filter(r => !r.classList.contains("d-none")).map(r => r.querySelector("select").value);
         rows.forEach(function (row) {
             const own = row.querySelector("select").value;
@@ -391,7 +389,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }
     });
-    // ---------- NEU: Öffnungszeiten ----------
+    // ---------- Öffnungszeiten ----------
     const always = document.getElementById("{{ form.hours_always.id_for_label }}");
     const hoursGrid = document.getElementById("hoursGrid");
     const days = Array.from(document.querySelectorAll(".hours-day"));

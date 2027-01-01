@@ -1,13 +1,13 @@
 from django.contrib import admin
 from .models import (Category, Location, Activity, ActivityImage, Rating, Report, Favorite, SiteInfo,
-                     ContactMessage, VisitCounter, BusStop, Notification)
+                     ContactMessage, BusStop, Notification)
 
-for m in (Location, ActivityImage, Rating, Report, Favorite, SiteInfo, VisitCounter, Notification):
+for m in (Location, ActivityImage, Rating, Report, Favorite, SiteInfo, Notification):
     admin.site.register(m)
 
 
-# NEU: Aktivitäten freigeben. Neue Aktivitäten haben den Status "Wartet auf Freigabe".
-# In der Liste nach Status filtern, Häkchen setzen, Aktion "Freigeben" wählen.
+# neue Aktivitäten warten zuerst auf Freigabe
+# im Admin nach Status filtern, anhäkeln und «Freigeben» wählen
 @admin.register(Activity)
 class ActivityAdmin(admin.ModelAdmin):
     list_display = ("title", "status", "user", "created_at")
@@ -21,15 +21,15 @@ class ActivityAdmin(admin.ModelAdmin):
         self.message_user(request, f"{count} Aktivität(en) freigegeben.")
 
 
-# NEU: Kategorien mit Reihenfolge, die man direkt in der Liste ändern kann
+# die Reihenfolge der Kategorien kann man direkt in der Liste ändern
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ("name", "parent", "position", "approved")
-    list_editable = ("position", "approved")   # Vorschläge freigeben = Häkchen setzen und speichern
+    list_editable = ("position", "approved")   # Vorschlag freigeben = anhäkeln und speichern
     list_filter = ("approved", "parent")
 
 
-# NEU: Bushaltestellen (werden mit «python manage.py import_bus_stops» automatisch geladen)
+# Bushaltestellen (kommen über den Befehl import_bus_stops)
 @admin.register(BusStop)
 class BusStopAdmin(admin.ModelAdmin):
     list_display = ("name", "line_names")
@@ -40,8 +40,8 @@ class BusStopAdmin(admin.ModelAdmin):
         return ", ".join(line["name"] for line in stop.lines)
 
 
-# NEU: Kontaktnachrichten mit Knopf «Antworten». Er öffnet dein E-Mail-Programm mit Adresse,
-# Betreff und der Nachricht als Zitat. Danach wird die Nachricht als gelesen markiert.
+# bei Kontaktnachrichten gibt es einen Knopf «Antworten», der öffnet das Mailprogramm
+# mit Adresse, Betreff und der Nachricht schon drin, danach gilt sie als gelesen
 @admin.register(ContactMessage)
 class ContactMessageAdmin(admin.ModelAdmin):
     list_display = ("created_at", "name", "email", "topic", "is_read", "reply_link")

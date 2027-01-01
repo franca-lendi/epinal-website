@@ -21,10 +21,10 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("i18n/", include("django.conf.urls.i18n")),  # NEU: Sprache wechseln (Knopf «DE / FR»)
+    path("i18n/", include("django.conf.urls.i18n")),  # Sprache wechseln (DE / FR)
     path("", include("guide.urls")),
 ]
 
-# nur beim Entwickeln: hochgeladene Bilder (MEDIA) ausliefern
+# nur beim Entwickeln: hochgeladene Bilder anzeigen
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

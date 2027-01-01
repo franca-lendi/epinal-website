@@ -14,7 +14,7 @@ def stars(value):
 
 @register.simple_tag
 def nav_categories():
-    # NEU: Hauptkategorien für die Aufklappliste bei «Aktivitäten» in der Navigation.
+    # Hauptkategorien für die Aufklappliste bei «Aktivitäten» in der Navigation.
     # Ein Template-Tag, weil die Navigation in base.html auf jeder Seite ist:
     # so muss nicht jede View die Kategorien einzeln mitgeben.
     # Gleiche Reihenfolge wie im Filter, Vorschläge erst nach der Freigabe.

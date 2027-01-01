@@ -33,17 +33,12 @@
         {% include "guide/_field.html" with field=form.intro %}
         {% include "guide/_field.html" with field=form.text %}
 
-        <!-- NEU: eigener französischer Text. Leer lassen = auf Französisch erscheint der deutsche Text. -->
+        <!-- eigener französischer Text. Leer lassen = auf Französisch erscheint der deutsche Text. -->
         <h2 class="h5 mt-4 mb-1">{% translate "Auf Französisch" %}</h2>
         <p class="text-muted small mb-3">{% translate "Diese Texte erscheinen, wenn die Website auf FR gestellt ist. Leer = der deutsche Text wird gezeigt." %}</p>
         {% include "guide/_field.html" with field=form.tagline_fr %}
         {% include "guide/_field.html" with field=form.intro_fr %}
         {% include "guide/_field.html" with field=form.text_fr %}
-
-        <h2 class="h5 mt-4 mb-3">{% translate "Kontakt" %}</h2>
-        {% include "guide/_field.html" with field=form.email %}
-        {% include "guide/_field.html" with field=form.instagram %}
-        {% include "guide/_field.html" with field=form.other_link %}
 
         <div class="d-flex align-items-center gap-3 mt-4">
             <a href="{% url 'about' %}" class="link-dark">{% translate "Abbrechen" %}</a>

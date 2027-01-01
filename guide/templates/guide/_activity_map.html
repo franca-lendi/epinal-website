@@ -1,27 +1,25 @@
 {% load guide_extras %}
 {% load i18n %}
 {% comment %}
-Karten-Ansicht: links eine Liste zum Scrollen, rechts die Karte
-(auf dem Handy: Karte oben, Liste darunter zum seitlich Wischen).
-Jede Aktivität mit Adresse ist eine grüne Nadel. Fährt man mit der Maus über einen Eintrag, öffnet sich
-die passende Nadel. Klickt man auf eine Nadel, wird der Eintrag in der Liste markiert.
-Gleiche Karte wie bei der Adresssuche: Leaflet mit Kartenbildern von OpenStreetMap (gratis, kein Schlüssel).
-map_list = die Aktivitäten für die Liste, map_points = Koordinaten für die Nadeln (aus der View, mit json_script).
+Kartenansicht: links die Liste, rechts die Karte (am Handy Karte oben, Liste unten zum Wischen).
+Jede Aktivität mit Adresse ist eine grüne Nadel. Maus über einen Eintrag öffnet die Nadel,
+Klick auf die Nadel markiert den Eintrag.
+Die Karte ist Leaflet mit OpenStreetMap (gratis, ohne Schlüssel).
+map_list = Aktivitäten für die Liste, map_points = Koordinaten (aus der View mit json_script).
 show_status=True (Deine Uploads): Status statt Kategorie und kein Herz.
 {% endcomment %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 
 <div class="row g-3">
 
-    <!-- Liste (auf dem Computer links und scrollbar) -->
     <div class="col-lg-5 order-2 order-lg-1">
         <div class="map-list" id="mapList">
             {% for activity in map_list %}
-                <!-- activity-col: damit das Herz-Skript den Eintrag auf der Favoriten-Seite entfernen kann -->
+                <!-- activity-col braucht das Herz-Skript, um den Eintrag bei den Favoriten zu entfernen -->
                 <div class="map-list-item activity-col" data-id="{{ activity.pk }}">
                     <div class="map-list-img">
                         {% if activity.image %}
-                            <img src="{{ activity.image.url }}" style="object-position: {{ activity.image_position }};" alt="">
+                            <img src="{{ activity.image.url }}" style="object-position: {{ activity.image_position }};" alt="{{ activity.display_title }}">
                         {% else %}
                             <div class="img-placeholder"><i class="bi bi-image"></i></div>
                         {% endif %}
@@ -34,7 +32,7 @@ show_status=True (Deine Uploads): Status statt Kategorie und kein Herz.
                             <span>{% for category in activity.categories.all %}<span class="badge cat-badge me-1">{{ category.label }}</span>{% endfor %}</span>
                         {% endif %}
                         <!-- stretched-link = der ganze Eintrag ist klickbar -->
-                        <a href="{% url 'activity_detail' activity.pk %}" class="map-list-title stretched-link">{{ activity.display_title }}</a>
+                        <a href="{{ activity.get_absolute_url }}" class="map-list-title stretched-link">{{ activity.display_title }}</a>
                         <span class="small text-muted">
                             <i class="bi bi-geo-alt me-1"></i>{{ activity.location.city }} ·
                             {{ activity.get_price_level_display }}
@@ -59,7 +57,6 @@ show_status=True (Deine Uploads): Status statt Kategorie und kein Herz.
         </div>
     </div>
 
-    <!-- Karte (auf dem Computer rechts) -->
     <div class="col-lg-7 order-1 order-lg-2">
         <div id="activitiesMap" class="activities-map"></div>
     </div>
@@ -80,7 +77,7 @@ show_status=True (Deine Uploads): Status statt Kategorie und kein Herz.
     const map = L.map("activitiesMap").setView(EPINAL, 13);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
-        // OpenStreetMap verlangt zu wissen, von welcher Website die Anfrage kommt (sonst "Access blocked").
+        // OpenStreetMap will wissen von welcher Website die Anfrage kommt, sonst "Access blocked"
         referrerPolicy: "strict-origin-when-cross-origin",
         attribution: T_ATTRIBUTION,
     }).addTo(map);
@@ -104,9 +101,9 @@ show_status=True (Deine Uploads): Status statt Kategorie und kein Herz.
         if (scroll) list.scrollTo({ top: item.offsetTop - 8, left: item.offsetLeft - 8, behavior: "smooth" });
     }
 
-    const markers = {};  // id der Aktivität -> Nadel
+    const markers = {};
     points.forEach(function (point) {
-        // Kästchen beim Anklicken. Mit textContent gebaut: so kann ein Titel kein HTML einschleusen.
+        // mit textContent gebaut, so kann ein Titel kein HTML einschleusen
         const box = document.createElement("div");
         const link = document.createElement("a");
         link.href = point.url;

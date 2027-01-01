@@ -1,12 +1,12 @@
 {% load guide_extras %}
 {% load i18n %}
-{# Tabellen-Ansicht für "Aktivitäten" und "Favoriten" (Deine Uploads hat eine eigene mit Status und Bearbeiten). #}
+{# {} #}
 <div class="table-responsive">
     <table class="table align-middle activity-table">
         <thead>
             <tr>
                 <th>{% translate "Name" %}</th>
-                <!-- d-none d-md-table-cell: auf dem Handy ausgeblendet, damit man nicht seitlich scrollen muss -->
+                <!-- auf dem Handy ausgeblendet, sonst muss man seitlich scrollen -->
                 <th class="d-none d-md-table-cell">{% translate "Kategorie" %}</th>
                 <th class="d-none d-lg-table-cell">{% translate "Ort" %}</th>
                 <th>{% translate "Preis" %}</th>
@@ -19,7 +19,7 @@
         {% for activity in activities %}
             <!-- activity-col: damit das Herz-Skript die Zeile auf der Favoriten-Seite entfernen kann (wie bei den Kacheln) -->
             <tr class="activity-col">
-                <td><a href="{% url 'activity_detail' activity.pk %}" class="fw-semibold text-decoration-none">{{ activity.display_title }}</a></td>
+                <td><a href="{{ activity.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ activity.display_title }}</a></td>
                 <td class="d-none d-md-table-cell">{% for category in activity.categories.all %}<span class="badge cat-badge me-1">{{ category.label }}</span>{% endfor %}</td>
                 <td class="d-none d-lg-table-cell">{{ activity.location.city }}</td>
                 <td class="text-nowrap">{{ activity.get_price_level_display }}</td>

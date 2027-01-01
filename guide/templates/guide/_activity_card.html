@@ -9,7 +9,7 @@
                 <img src="{{ activity.image.url }}" style="object-position: {{ activity.image_position }};" class="card-img-top"
                      alt="{{ activity.display_title }}">
             {% else %}
-                <!-- kein Foto: farbige Fläche mit Symbol statt grauem Platzhalter von placehold.co -->
+                <!-- kein Foto: farbige Fläche mit Symbol -->
                 <div class="card-img-top img-placeholder" role="img" aria-label="{% translate "Kein Bild vorhanden" %}"><i class="bi bi-image"></i></div>
             {% endif %}
             {% include "guide/_fav_button.html" %}
@@ -44,7 +44,7 @@
                 {% endif %}
             </span>
             <!-- stretched-link = die ganze Karte ist klickbar -->
-            <a href="{% url 'activity_detail' activity.pk %}" class="btn btn-outline-primary btn-sm stretched-link">{% translate "Mehr erfahren" %}</a>
+            <a href="{{ activity.get_absolute_url }}" class="btn btn-outline-primary btn-sm stretched-link">{% translate "Mehr erfahren" %}<span class="visually-hidden">: {{ activity.display_title }}</span></a>
         </div>
 
     </div>

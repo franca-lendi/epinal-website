@@ -1,14 +1,11 @@
 {% load i18n %}
 {% comment %}
-Adresse suchen + Karte. Wird in add_activity.html eingebunden.
+Adresse suchen + Karte, wird in add_activity.html eingebunden.
 
-   So funktioniert es:
-   1. Beim Tippen fragt JavaScript den offiziellen Adressdienst Frankreichs (Géoplateforme, IGN) nach Vorschlägen.
-   2. Wählt man einen Vorschlag, werden Strasse, PLZ, Ort und die Koordinaten (Breiten- und Längengrad) ausgefüllt.
-   3. Die Karte (Leaflet + OpenStreetMap) zeigt den Ort mit einer Nadel. Die Nadel kann man verschieben
-      oder irgendwo auf die Karte klicken, z.B. für einen Park ohne Hausnummer.
-   Die Koordinaten landen in versteckten Feldern und werden mit dem Formular gespeichert.
-(Mehrzeilige Kommentare gehen in Django nur mit comment, {# #} nur auf einer Zeile.)
+1. beim Tippen fragt JavaScript den offiziellen Adressdienst von Frankreich (Géoplateforme, IGN)
+2. wählt man einen Vorschlag, werden Strasse, PLZ, Ort und Koordinaten ausgefüllt
+3. die Karte zeigt den Ort mit einer Nadel, die man auch verschieben kann (z.B. Park ohne Hausnummer)
+Die Koordinaten werden in versteckten Feldern mitgeschickt.
 {% endcomment %}
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
@@ -42,7 +39,16 @@ Adresse suchen + Karte. Wird in add_activity.html eingebunden.
         </div>
     </div>
 
-    <!-- Karte -->
+    <!-- Hinweis wenn es an dem Ort schon etwas gibt. man kann trotzdem weitermachen
+         (z.B. zwei Orte im gleichen Haus). data-exclude: beim Bearbeiten nicht sich selber melden -->
+    <div id="samePlaceHint" class="same-place-hint d-none" role="status" aria-live="polite"
+         data-url="{% url 'nearby_activities' %}" data-exclude="{{ activity.pk|default:'' }}">
+        <div class="same-place-title"><i class="bi bi-exclamation-triangle-fill me-2"></i>{% translate "An dieser Adresse gibt es schon:" %}</div>
+        <ul id="samePlaceList" class="same-place-list list-unstyled"></ul>
+        <p class="mb-1">{% translate "Ist es das Gleiche? Dann kannst du dort auch eine Bewertung schreiben und deine Fotos hochladen." %}</p>
+        <p class="mb-0">{% translate "Ist es etwas anderes? Dann mach einfach weiter." %}</p>
+    </div>
+
     <div id="addressMap" class="address-map mt-3" aria-label="{% translate "Karte zum Auswählen des Ortes" %}"></div>
     <div class="small text-muted mt-1" id="mapStatus">{% translate "Noch kein Ort gewählt." %}</div>
 
@@ -55,11 +61,11 @@ Adresse suchen + Karte. Wird in add_activity.html eingebunden.
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    // Adressdienst der Géoplateforme (IGN), kostenlos, ohne Schlüssel, max. 50 Anfragen pro Sekunde
+    // Adressdienst von IGN, gratis und ohne Schlüssel (max. 50 Anfragen pro Sekunde)
     const API = "https://data.geopf.fr/geocodage";
-    const EPINAL = [48.1724, 6.4496];  // Zentrum von Épinal (Breite, Länge)
+    const EPINAL = [48.1724, 6.4496];
 
-    // Texte für JavaScript (übersetzt, escapejs wegen Apostrophen im Französischen)
+    // Texte fürs JavaScript (übersetzt, escapejs wegen den Apostrophen im Französischen)
     const T_OSM_CREDIT = "{{ osm_credit|escapejs }}";
     const T_POINT_SET = "{% autoescape off %}{% filter escapejs %}{% translate 'Ort gewählt. Du kannst die Nadel verschieben, falls sie nicht ganz stimmt.' %}{% endfilter %}{% endautoescape %}";
     const T_CHOOSE = "{% autoescape off %}{% filter escapejs %}{% translate 'Wähle einen Vorschlag.' %}{% endfilter %}{% endautoescape %}";
@@ -76,12 +82,60 @@ document.addEventListener("DOMContentLoaded", function () {
     const hint = document.getElementById("addressHint");
     const status = document.getElementById("mapStatus");
 
+    // ---------- gibt es hier schon eine Aktivität? ----------
+    // sobald ein Ort gewählt ist, wird der Server gefragt (views.nearby_activities)
+    const sameBox = document.getElementById("samePlaceHint");
+    const sameList = document.getElementById("samePlaceList");
+    const isNew = sameBox.dataset.exclude === "";  // neue Aktivität (beim Bearbeiten steht hier die Nummer)
+    let initialLoad = true;
+    let sameTimer = null;
+
+    function hideSamePlace() {
+        clearTimeout(sameTimer);
+        sameBox.classList.add("d-none");
+        sameList.replaceChildren();
+    }
+
+    function checkSamePlace() {
+        clearTimeout(sameTimer);
+        // kurz warten, nicht bei jeder Bewegung der Nadel fragen
+        sameTimer = setTimeout(async function () {
+            if (!lat.value || !lon.value) { hideSamePlace(); return; }
+            try {
+                const params = new URLSearchParams({ lat: lat.value, lng: lon.value, exclude: sameBox.dataset.exclude });
+                const data = await (await fetch(sameBox.dataset.url + "?" + params)).json();
+                sameList.replaceChildren();
+                data.activities.forEach(function (activity) {
+                    const li = document.createElement("li");
+                    if (activity.image) {
+                        const img = document.createElement("img");
+                        img.src = activity.image;
+                        img.alt = "";
+                        li.appendChild(img);
+                    }
+                    const link = document.createElement("a");
+                    link.href = activity.url;
+                    link.target = "_blank";       // in einem neuen Tab, damit das angefangene Formular bleibt
+                    link.rel = "noopener";
+                    link.textContent = activity.title;  // textContent: der Titel wird nie als HTML ausgeführt
+                    li.appendChild(link);
+                    sameList.appendChild(li);
+                });
+                const found = data.activities.length > 0;
+                sameBox.classList.toggle("d-none", !found);
+                if (found) sameBox.scrollIntoView({ block: "nearest", behavior: "smooth" });  // damit man es sicher sieht
+            } catch (err) {
+                hideSamePlace();  // ohne Antwort: kein Hinweis, das Formular geht trotzdem
+            }
+        }, 300);
+    }
+
     // ---------- Karte ----------
     const map = L.map("addressMap").setView(EPINAL, 13);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         // OpenStreetMap verlangt zu wissen, von welcher Website die Anfrage kommt (sonst "Access blocked").
-        // Django schickt das standardmässig nicht mit, deshalb hier nur für die Kartenbilder erlauben.
+        // Django schickt das normalerweise nicht mit, darum nur für die Kartenbilder erlaubt
         referrerPolicy: "strict-origin-when-cross-origin",
         attribution: '&copy; ' + T_OSM_CREDIT,
     }).addTo(map);
@@ -104,12 +158,17 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         map.setView([latitude, longitude], zoom || map.getZoom());
         status.textContent = T_POINT_SET;
+        // beim Öffnen einer alten Aktivität nicht nachschauen,
+        // erst wenn man den Ort ändert.
+        if (isNew || !initialLoad) checkSamePlace();
     }
 
     // Beim Bearbeiten: gespeicherten Ort zeigen
     if (lat.value && lon.value) {
         setPoint(lat.value.replace(",", "."), lon.value.replace(",", "."), 17);
     }
+
+    initialLoad = false;
 
     // Klick auf die Karte = Ort setzen (z.B. für einen Park)
     map.on("click", function (e) {
@@ -152,7 +211,7 @@ document.addEventListener("DOMContentLoaded", function () {
             li.setAttribute("role", "option");
             li.textContent = feature.properties.label;  // z.B. "2 Faubourg de Poissompré 88000 Épinal"
             li.addEventListener("mousedown", function (e) {
-                e.preventDefault();  // sonst verliert das Feld zuerst den Fokus
+                e.preventDefault();
                 choose(i);
             });
             list.appendChild(li);
@@ -191,6 +250,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // Wer die Adresse ändert, muss den Ort neu bestätigen
         lat.value = "";
         lon.value = "";
+        hideSamePlace();
         status.textContent = T_CHOOSE_OR_CLICK;
         clearTimeout(timer);
         const text = input.value.trim();
@@ -198,7 +258,7 @@ document.addEventListener("DOMContentLoaded", function () {
             closeList();
             return;
         }
-        // kurz warten, bis man fertig getippt hat (nicht bei jedem Buchstaben anfragen)
+        // kurz warten bis man fertig getippt hat
         timer = setTimeout(() => search(text), 250);
     });
 

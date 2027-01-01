@@ -16,8 +16,8 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# NEU: geheime Werte aus der Datei .env lesen (steht in .gitignore, kommt also nicht auf GitHub).
-# Eine Zeile pro Wert, z.B.  DEEPL_API_KEY=abc123:fx
+# geheime Werte wie Passwörter und Schlüssel stehen in der Datei .env, die kommt nicht auf GitHub
+# eine Zeile pro Wert, z.B.  DEEPL_API_KEY=abc123:fx
 _env_file = BASE_DIR / ".env"
 if _env_file.exists():
     for _line in _env_file.read_text(encoding="utf-8").splitlines():
@@ -25,17 +25,16 @@ if _env_file.exists():
             _name, _value = _line.split("=", 1)
             os.environ.setdefault(_name.strip(), _value.strip().strip('"'))
 
-# NEU: Schlüssel für DeepL (automatische Übersetzung von Beschreibungen und Bewertungen).
-# Leer = keine Übersetzung, die Website funktioniert trotzdem.
+# Schlüssel für DeepL (übersetzt Beschreibungen und Bewertungen automatisch)
+# ohne Schlüssel wird einfach nichts übersetzt, die Website läuft trotzdem
 DEEPL_API_KEY = os.environ.get("DEEPL_API_KEY", "")
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# NEU: Einstellungen für den Server kommen aus der Datei .env (siehe oben).
-# Auf dem Laptop gibt es keine .env-Werte dafür, dann gelten die Werte zum Testen.
-# Auf dem Server stehen in .env z.B.:
+# die Einstellungen für den Server stehen auch in der .env (siehe oben)
+# auf dem Server steht in der .env z.B.:
 #   DJANGO_SECRET_KEY=langer-zufälliger-text
 #   DJANGO_DEBUG=0
 #   DJANGO_ALLOWED_HOSTS=allepinal.eu.pythonanywhere.com
@@ -44,17 +43,17 @@ SECRET_KEY = os.environ.get(
     'django-insecure-@n!v-&ss1d2c@yu+o5rse)txbz2hy*41o29$acx+*-ubez=nw4',  # nur zum Testen auf dem Laptop
 )
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"  # Server: 0 = keine Fehlerseiten mit Code für Besucher
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"  # auf dem Server 0, sonst sehen Besucher bei Fehlern den Code
 
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h not in ("127.0.0.1", "localhost")]
 
 if not DEBUG:
-    # NEU: nur auf dem Server: Cookies nur über HTTPS schicken, http:// auf https:// umleiten
+    # nur auf dem Server: Cookies nur über HTTPS und http wird auf https umgeleitet
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = True
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")  # der Server sagt Django, dass es HTTPS war
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")  # der Server sagt Django so, dass es HTTPS war
 
 
 # Application definition
@@ -72,13 +71,12 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.locale.LocaleMiddleware',  # NEU: Sprache DE/FR (nach Session, vor Common)
+    'django.middleware.locale.LocaleMiddleware',  # für die Sprache DE/FR (muss nach Session und vor Common kommen)
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'guide.middleware.VisitCounterMiddleware',  # NEU: Besucherzähler (muss nach Session und Auth kommen)
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -94,7 +92,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'guide.context_processors.moderation',
-                'guide.context_processors.notifications',  # NEU: Zahl "zu prüfen" für den Admin
+                'guide.context_processors.notifications',  # Zahl beim Knopf «Prüfen» für den Admin
             ],
         },
     },
@@ -138,8 +136,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'de'
 
-# NEU: Website auf Deutsch und Französisch. Der Knopf «DE / FR» merkt sich die Wahl in einem Cookie.
-# Die Übersetzungen stehen in locale/fr/LC_MESSAGES/django.po (und kompiliert in django.mo).
+# Website auf Deutsch und Französisch, die Wahl bei «DE / FR» wird in einem Cookie gespeichert
+# die Übersetzungen stehen in locale/fr/LC_MESSAGES/django.po
 LANGUAGES = [
     ("de", "Deutsch"),
     ("fr", "Français"),
@@ -152,19 +150,12 @@ USE_I18N = True
 
 USE_TZ = True
 
-LANGUAGES = [
-    ('de', 'Deutsch'),
-    ('fr', 'Français'),
-]
-
-LOCALE_PATHS = [BASE_DIR / 'locale']
-
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'  # NEU: hier sammelt  python manage.py collectstatic  alles für den Server
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # da sammelt collectstatic alle Dateien für den Server
 
 
 # Hochgeladene Fotos
@@ -173,14 +164,14 @@ MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
-# Login mit Benutzername ODER E-Mail (siehe guide/backends.py)
+# man kann sich mit Benutzername oder E-Mail einloggen (guide/backends.py)
 AUTHENTICATION_BACKENDS = ["guide.backends.EmailOrUsernameBackend"]
 
 
 # Email
-# Die Website verschickt keine E-Mails (Kontaktnachrichten stehen im Admin).
-# "MAILERS" aus Django 6 gibt es in Django 5.2 nicht, dort heisst es EMAIL_BACKEND.
-# Falls Django doch einmal eine E-Mail schreibt, erscheint sie nur im Terminal.
+# die Website verschickt keine Mails, Kontaktnachrichten sieht man im Admin
+# in Django 5.2 heisst das EMAIL_BACKEND (MAILERS gibt es erst ab Django 6)
+# falls doch mal eine Mail entsteht, wird sie nur im Terminal angezeigt
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

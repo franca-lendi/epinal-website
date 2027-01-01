@@ -1,19 +1,21 @@
 from django.contrib.auth.models import User
 from django.db import models
+from django.urls import reverse
+from django.utils.text import slugify
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
 
 class Category(models.Model):
     name = models.CharField(max_length=100)
-    # NEU: eigene Reihenfolge im Filter und im Formular (1 = ganz oben), im Admin änderbar
+    # Reihenfolge im Filter und Formular (1 = ganz oben), kann man im Admin ändern
     position = models.PositiveSmallIntegerField("Reihenfolge", default=0)
-    # NEU: Unterkategorien, z.B. Sport & Bewegung -> Fussball. Hauptkategorien haben kein parent.
+    # Unterkategorien, z.B. Sport -> Fussball. Hauptkategorien haben kein parent
     parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT,
                                related_name="children", verbose_name="Hauptkategorie")
-    # NEU: Vorschläge von Nutzer:innen ("Andere" + eigene Sportart) erscheinen erst nach der Freigabe im Filter
+    # eigene Vorschläge erscheinen erst im Filter wenn der Admin sie freigibt
     approved = models.BooleanField("freigegeben", default=True)
-    # NEU: Name auf Französisch (leer = deutscher Name wird angezeigt)
+    # französischer Name
     name_fr = models.CharField("Name auf Französisch", max_length=100, blank=True)
 
     class Meta:
@@ -26,7 +28,7 @@ class Category(models.Model):
 
     @property
     def display_name(self):
-        # NEU: Name in der gewählten Sprache (Französisch, wenn vorhanden)
+        # Name in der gewählten Sprache (Französisch, wenn vorhanden)
         if self.name_fr and (get_language() or "").startswith("fr"):
             return self.name_fr
         return self.name
@@ -41,18 +43,17 @@ class Category(models.Model):
 
 class Location(models.Model):
     address = models.CharField(max_length=255, blank=True)
-    postal_code = models.CharField(max_length=10, blank=True)  # NEU (steht so im ERM)
+    postal_code = models.CharField(max_length=10, blank=True)  # Postleitzahl, so wie im Datenbankmodell
     city = models.CharField(max_length=100, default="Épinal")
     latitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
     longitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True)
 
     def __str__(self):
-        # z.B. "2 Faubourg de Poissompré, 88000 Épinal"
         place = f"{self.postal_code} {self.city}".strip()
         return f"{self.address}, {place}" if self.address else place
 
 
-# NEU: Wochentage für die Öffnungszeiten (Kürzel im JSON, kurz für die Anzeige, lang fürs Formular)
+# Wochentage für die Öffnungszeiten (Kürzel fürs JSON, kurz zum Anzeigen, lang fürs Formular)
 WEEKDAYS = [
     ("mo", _("Mo"), _("Montag")),
     ("di", _("Di"), _("Dienstag")),
@@ -65,13 +66,13 @@ WEEKDAYS = [
 
 
 def shows_translation(obj):
-    # NEU: Übersetzung zeigen, wenn die Seite in der anderen Sprache ist als der Text geschrieben wurde
+    # Übersetzung zeigen wenn die Seite in der anderen Sprache ist
     language = (get_language() or "de")[:2]
     return bool(obj.source_lang) and language != obj.source_lang
 
 
-# NEU: Preis als Stufe statt genauer Betrag (Preise ändern sich, Kinder/Erwachsene ...).
-# Zahl = Stufe, damit man im Filter «höchstens bis ...» einfach mit <= vergleichen kann.
+# Preis als Stufe statt genauer Betrag, weil sich Preise ändern.
+# als Zahl, damit man im Filter einfach mit <= vergleichen kann
 PRICE_LEVELS = [
     (0, _("Gratis")),
     (1, _("bis 10 €")),
@@ -87,13 +88,13 @@ class Activity(models.Model):
     STATUS_CHOICES = [
         ("published", _("Veröffentlicht")),
         ("draft", _("Entwurf")),
-        ("review", _("In Prüfung")),  # NEU: als unangemessen gemeldet, ausgeblendet bis Admin prüft
-        ("pending", _("Wartet auf Freigabe")),  # NEU: neu gesendet, erscheint erst, wenn der Admin sie freigibt
-        ("returned", _("Zurückgeschickt")),     # NEU: der Admin hat sie zum Überarbeiten zurückgeschickt
+        ("review", _("In Prüfung")),  # gemeldet, ausgeblendet bis der Admin es prüft
+        ("pending", _("Wartet auf Freigabe")),  # neu, erscheint erst wenn der Admin sie freigibt
+        ("returned", _("Zurückgeschickt")),     # vom Admin zum Überarbeiten zurückgeschickt
     ]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="activities")
-    # NEU: bis zu 3 Kategorien pro Aktivität (n:m-Beziehung, Django legt dafür eine Zwischentabelle an)
+    # bis zu 3 Kategorien pro Aktivität (n:m, Django macht dafür eine Zwischentabelle)
     categories = models.ManyToManyField(Category, related_name="activities", verbose_name="Kategorien")
     location = models.ForeignKey(Location, on_delete=models.PROTECT)
     title = models.CharField(max_length=200)
@@ -101,33 +102,33 @@ class Activity(models.Model):
     price_level = models.PositiveSmallIntegerField("Preis", choices=PRICE_LEVELS, default=0)
     duration_minutes = models.IntegerField(null=True, blank=True)
     event_date = models.DateField(null=True, blank=True)  # bei Events: Startdatum
-    event_end_date = models.DateField(null=True, blank=True)  # NEU: Enddatum (gleich wie Start = eintägig)
+    event_end_date = models.DateField(null=True, blank=True)  # Enddatum (gleich wie Start = nur ein Tag)
     image = models.ImageField(upload_to="activities/", null=True, blank=True)
-    # NEU: automatische Übersetzung (DeepL). source_lang = Sprache, in der es geschrieben wurde ("de"/"fr"),
-    # die *_tr-Felder enthalten die Übersetzung in die andere Sprache.
+    # automatische Übersetzung mit DeepL: source_lang ist die Originalsprache ("de"/"fr"),
+    # in den *_tr Feldern steht die Übersetzung
     source_lang = models.CharField("Originalsprache", max_length=2, blank=True)
     title_tr = models.CharField("Name übersetzt", max_length=200, blank=True)
     description_tr = models.TextField("Beschreibung übersetzt", blank=True)
     hours_note_tr = models.TextField("Bemerkung übersetzt", blank=True)
     transport_note_tr = models.TextField("Anreise übersetzt", blank=True)
-    # NEU: welcher Teil vom Titelbild zu sehen ist, wenn es zugeschnitten wird (CSS object-position, z.B. "50% 30%")
+    # welcher Teil vom Titelbild sichtbar ist (CSS object-position, z.B. "50% 30%")
     image_position = models.CharField("Bildausschnitt", max_length=20, default="50% 50%")
 
-    # NEU (Schritt 2 vom Formular: Kontakt und Öffnungszeiten)
+    # Schritt 2 vom Formular: Kontakt und Öffnungszeiten
     website = models.URLField(blank=True)
     phone = models.CharField(max_length=30, blank=True)
     email = models.EmailField(blank=True)
-    # NEU: Öffnungszeiten pro Wochentag als JSON, z.B.
+    # Öffnungszeiten pro Wochentag als JSON, z.B.
     # {"always_open": false, "days": {"mo": {"closed": false, "slots": [["09:00", "12:00"], ["14:00", "18:00"]]},
     #                                 "so": {"closed": true, "slots": []}}}
-    # Tage, die fehlen, sind unbekannt. "always_open": true = 24/7 offen.
+    # Tage die fehlen sind unbekannt, "always_open": true = 24/7
     opening_hours = models.JSONField("Öffnungszeiten", null=True, blank=True)
-    # früher das freie Textfeld für die Öffnungszeiten, jetzt für Ausnahmen (Feiertage, Winter ...)
+    # Freitext für Ausnahmen (Feiertage, Winter ...)
     hours_note = models.TextField("Bemerkung zu den Öffnungszeiten", blank=True)
-    # NEU: Anreise von Hand (freiwillig). Haltestellen und Route kommen automatisch, siehe BusStop.
+    # Anreise selber beschreiben (freiwillig), Haltestellen und Route kommen automatisch
     transport_note = models.TextField("So kommst du hin", blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="published")
-    # NEU: was der Admin beim Zurückschicken geschrieben hat (sieht nur die Person, die sie hinzugefügt hat)
+    # Nachricht vom Admin beim Zurückschicken (sieht nur die Person selber)
     return_note = models.TextField("Grund fürs Zurückschicken", blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -137,8 +138,8 @@ class Activity(models.Model):
         return self.title
 
     def is_open_at(self, moment):
-        # NEU: ist die Aktivität zu diesem Zeitpunkt offen? True / False, None = keine Öffnungszeiten bekannt.
-        # Zeiten über Mitternacht (z.B. Bar 18:00–02:00) zählen auch noch am nächsten Morgen.
+        # ist es zu diesem Zeitpunkt offen? True / False, None = keine Zeiten bekannt
+        # Zeiten über Mitternacht zählen auch noch am nächsten Morgen
         data = self.opening_hours
         if not data:
             return None
@@ -160,7 +161,7 @@ class Activity(models.Model):
         return False
 
     def opening_hours_lines(self):
-        # Für die Anzeige: gleiche Zeiten an aufeinanderfolgenden Tagen zusammenfassen,
+        # zum Anzeigen: gleiche Zeiten an Tagen nacheinander zusammenfassen,
         # z.B. [{"days": "Mo–Fr", "text": "09:00–12:00, 14:00–18:00"}, {"days": "So", "text": "geschlossen"}]
         data = self.opening_hours
         if not data:
@@ -191,9 +192,14 @@ class Activity(models.Model):
             for line in lines
         ]
 
-    # ---------- NEU: Texte in der gewählten Sprache (Übersetzung, wenn vorhanden) ----------
+    # ---------- Texte in der gewählten Sprache ----------
     def _pick(self, original, translated):
         return translated if shows_translation(self) and translated else original
+
+    def get_absolute_url(self):
+        # sprechende URL mit dem Namen, gut für Google
+        slug = slugify(self.title)
+        return reverse("activity_slug", args=[self.pk, slug]) if slug else reverse("activity_detail", args=[self.pk])
 
     @property
     def display_title(self):
@@ -220,7 +226,6 @@ class Activity(models.Model):
         return round(avg, 1) if avg else None
 
 
-# NEU: weitere Fotos von Nutzern auf der Detailseite
 class ActivityImage(models.Model):
     activity = models.ForeignKey(Activity, on_delete=models.CASCADE, related_name="images")
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -228,17 +233,17 @@ class ActivityImage(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
-# NEU: Bewertung (Sterne, Titel, Text)
+# Bewertung mit Sternen, Titel und Text
 class Rating(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     activity = models.ForeignKey(Activity, on_delete=models.CASCADE, related_name="ratings")
-    rating = models.PositiveSmallIntegerField()  # 1 bis 5
+    rating = models.PositiveSmallIntegerField()
     title = models.CharField(max_length=150, blank=True)
     text = models.TextField(blank=True)
-    # NEU (wie bei Tripadvisor): wann war man dort
+    # wann war man dort (wie bei Tripadvisor)
     visited_on = models.DateField(null=True, blank=True)  # nur Monat und Jahr zählen
     created_at = models.DateTimeField(auto_now_add=True)
-    # NEU: automatische Übersetzung (wie bei Activity)
+    # automatische Übersetzung wie bei Activity
     source_lang = models.CharField("Originalsprache", max_length=2, blank=True)
     title_tr = models.CharField("Titel übersetzt", max_length=150, blank=True)
     text_tr = models.TextField("Text übersetzt", blank=True)
@@ -259,13 +264,13 @@ class Rating(models.Model):
         return shows_translation(self) and bool(self.text_tr or self.title_tr)
 
 
-# NEU: Melden und Fehler melden
+# Melden und Fehler melden
 class Report(models.Model):
     REASON_CHOICES = [
         ("inappropriate", _("Unangemessen")),
         ("spam", _("Spam")),
         ("error", _("Fehler / falsche Info")),
-        ("hours", _("Öffnungszeiten vorgeschlagen")),  # NEU: jemand schlägt Öffnungszeiten vor, Admin trägt sie ein
+        ("hours", _("Öffnungszeiten vorgeschlagen")),  # jemand schlägt Öffnungszeiten vor, der Admin trägt sie ein
         ("other", _("Anderes")),
     ]
 
@@ -277,7 +282,7 @@ class Report(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
-# NEU: Favoriten
+# Favoriten
 class Favorite(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     activity = models.ForeignKey(Activity, on_delete=models.CASCADE)
@@ -286,7 +291,7 @@ class Favorite(models.Model):
     class Meta:
         unique_together = ("user", "activity")
 
-# NEU: Inhalt von "Über mich" und "Kontakt" (gibt es nur einmal, Zeile mit id=1)
+# Texte für «Über mich» und «Kontakt» (gibt es nur einmal, id=1)
 class SiteInfo(models.Model):
     name = models.CharField("Name", max_length=100, blank=True)
     tagline = models.CharField("Zeile unter dem Namen", max_length=150, blank=True,
@@ -303,13 +308,10 @@ class SiteInfo(models.Model):
         "und andere Orte bewerten.\n\n"
         "Programmiert habe ich alles selbst mit Python und Django, im Rahmen meiner Maturaarbeit."
     ))
-    # NEU: eigener französischer Text (nicht von DeepL). Leer = der deutsche Text wird gezeigt.
+    # eigener französischer Text (nicht DeepL), wenn leer wird der deutsche gezeigt
     tagline_fr = models.CharField("Zeile unter dem Namen (Französisch)", max_length=150, blank=True)
     intro_fr = models.CharField("Begrüssung (Französisch)", max_length=200, blank=True)
     text_fr = models.TextField("Text über mich (Französisch)", blank=True)
-    email = models.EmailField("E-Mail", blank=True)
-    instagram = models.CharField("Instagram (ohne @)", max_length=60, blank=True)
-    other_link = models.URLField("Weiterer Link (z.B. GitHub)", blank=True)
 
     class Meta:
         verbose_name = "Über mich / Kontakt"
@@ -324,7 +326,6 @@ class SiteInfo(models.Model):
         info, _created = cls.objects.get_or_create(pk=1)
         return info
 
-    # NEU: Ist die Website auf Französisch gestellt und gibt es einen französischen Text, wird dieser gezeigt
     def _pick(self, german, french):
         return french if french and (get_language() or "").startswith("fr") else german
 
@@ -341,7 +342,7 @@ class SiteInfo(models.Model):
         return self._pick(self.text, self.text_fr)
 
 
-# NEU: Nachrichten aus dem Kontaktformular (im Admin lesbar)
+# Nachrichten aus dem Kontaktformular
 class ContactMessage(models.Model):
     TOPIC_CHOICES = [
         ("question", _("Frage")),
@@ -365,30 +366,12 @@ class ContactMessage(models.Model):
         return f"{self.get_topic_display()} von {self.name}"
 
 
-# NEU: Besucherzähler insgesamt (nur Zahlen, keine Namen oder IP-Adressen)
-class VisitCounter(models.Model):
-    visitors = models.PositiveIntegerField(default=0)    # wie viele verschiedene Personen insgesamt
-    page_views = models.PositiveIntegerField(default=0)  # wie viele Seiten insgesamt aufgerufen
-
-    class Meta:
-        verbose_name = "Besucherzähler"
-        verbose_name_plural = "Besucherzähler"
-
-    def __str__(self):
-        return f"{self.visitors} Besucher:innen, {self.page_views} Seitenaufrufe"
-
-    @classmethod
-    def load(cls):
-        counter, _created = cls.objects.get_or_create(pk=1)
-        return counter
-
-
-# NEU: Bushaltestellen vom Imagine-Netz (Épinal) für «So kommst du hin».
-# Kommen automatisch aus den offenen Fahrplandaten (GTFS), Befehl: python manage.py import_bus_stops
+# Bushaltestellen von Épinal für «So kommst du hin»
+# kommen aus den offenen Fahrplandaten mit: python manage.py import_bus_stops
 class BusStop(models.Model):
     name = models.CharField(max_length=150)
-    latitude = models.FloatField()
-    longitude = models.FloatField()
+    latitude = models.DecimalField(max_digits=10, decimal_places=7)
+    longitude = models.DecimalField(max_digits=10, decimal_places=7)
     # Linien, die hier halten, z.B. [{"name": "4", "color": "#FF0000", "text": "#FFFFFF"}]
     lines = models.JSONField(default=list)
 
@@ -401,12 +384,12 @@ class BusStop(models.Model):
         return self.name
 
 
-# NEU: Mitteilungen an Nutzer:innen, z.B. «Deine Aktivität wurde freigegeben» oder «zurückgeschickt».
-# Erscheinen bei der Glocke oben in der Navigation.
+# Mitteilungen an die Nutzer, z.B. «freigegeben» oder «zurückgeschickt»
+# sieht man bei der Glocke oben
 class Notification(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notifications")
     text = models.TextField()
-    text_fr = models.TextField(blank=True)  # NEU: gleiche Mitteilung auf Französisch
+    text_fr = models.TextField(blank=True)  # gleiche Mitteilung auf Französisch
     link = models.CharField(max_length=255, blank=True)  # wohin ein Klick führt, z.B. zum Bearbeiten
     read = models.BooleanField("gelesen", default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -421,7 +404,6 @@ class Notification(models.Model):
 
     @property
     def display_text(self):
-        # NEU: Text in der gewählten Sprache
         if self.text_fr and (get_language() or "").startswith("fr"):
             return self.text_fr
         return self.text

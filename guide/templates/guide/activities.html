@@ -1,23 +1,21 @@
-{% extends "guide/base.html" %} <!-- aufbauen darauf -->
+{% extends "guide/base.html" %}
 {% load i18n %}
 
-{% block title %}{% translate "Aktivitäten" %} · Épinal à la carte{% endblock %} <!-- gleiche da -->
+{% block title %}{% translate "Aktivitäten" %} · Épinal à la carte{% endblock %}
 
-{% block content %} <!-- jetzt rein wo zwischen main bei base steht -->
+{% block content %} <!-- hier kommt der Inhalt rein, zwischen main von base.html -->
 
-<div class="container-fluid px-0"> <!-- container-fluid=fast ganze Bildschirmfläche -->
+<div class="container-fluid px-0">
 
-    <!-- Erfolgsmeldungen zeigt jetzt base.html für alle Seiten an -->
+    <!-- Meldungen zeigt base.html an -->
 
-    <!-- Suche und Filter sind EIN Formular mit method="get":
-         beim Abschicken landen die Eingaben in der Adresse, z.B. /activities/?q=park&price=2
-         und die View filtert danach. So kann man eine gefilterte Liste auch als Link teilen. -->
+    <!-- Suche und Filter sind EIN Formular mit method="get": die Eingaben stehen dann in der Adresse,
+         z.B. /activities/?q=park&price=2, so kann man eine gefilterte Liste auch teilen -->
     <form method="get" action="{% url 'activities' %}" id="filterForm">
     <!-- gewählte Ansicht (Kacheln/Tabelle/Karte) beim Suchen und Filtern behalten -->
     <input type="hidden" name="view" value="{{ view }}">
 
-    <!-- NEU: Filter-Knopf links, daneben die Suchleiste (der Knopf «Füge deine Aktivität hinzu» ist weg).
-         Auf grossen Bildschirmen sind die Filter immer offen und der Knopf ist ausgeblendet (style.css). -->
+    <!-- Filter-Knopf links und daneben die Suche. auf grossen Bildschirmen sind die Filter immer offen -->
     <div class="row g-2 mb-3 align-items-center">
         <div class="col-auto filter-toggle-col">
             <button type="button" class="btn btn-lg filter-toggle" data-bs-toggle="collapse" data-bs-target="#filterPanel"
@@ -39,33 +37,32 @@
                     class="form-control border-start-0"
                     placeholder="{% translate "Suche nach Aktivitäten, Orten …" %}"
                     aria-label="{% translate "Suche nach Aktivitäten" %}"
-                > <!-- name="q" = so heisst die Suche in der Adresse, Enter schickt ab -->
+                > <!-- name="q" heisst die Suche in der Adresse -->
                 <button type="submit" class="btn btn-outline-secondary px-4">{% translate "Suchen" %}</button>
             </div>
         </div>
     </div>
 
-    <!-- Filter: aufklappbar über den Filter-Knopf -->
+    <!-- Filter, aufklappbar mit dem Filter-Knopf -->
     <div class="collapse" id="filterPanel">
     <div class="row g-2 mb-3">
 
         <!-- Kategorie -->
-        <div class="col-6 col-lg"> <!-- jeder filter eigene spalte -->
+        <div class="col-6 col-lg">
             <button
                 class="btn {% if active.category %}btn-dark{% else %}btn-outline-secondary{% endif %} w-100 filter-btn"
                 type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#kategorieFilter"
-            > <!-- bootstrap auf und zu klappen, sucht nach element mit dieser id -->
+            > <!-- damit Bootstrap auf und zu klappen kann, sucht das Element mit dieser id -->
                 {% translate "Kategorie" %}{% if active.category %} ({{ active.category }}){% endif %}<i class="bi bi-chevron-down"></i>
             </button>
 
             <div class="collapse mt-2" id="kategorieFilter"> <!-- das hier aufklappen -->
-                <div class="border rounded p-3 filter-box"> <!-- p=padding innenabstand -->
-                    <!-- Kategorien kommen jetzt aus der Datenbank.
-                         Alle Checkboxen heissen "category", dadurch kann man mehrere wählen -->
-                    <!-- NEU: Hauptkategorien mit Anzahl. Hat eine Unterkategorien, zeigt der Pfeil rechts das an
-                         und klappt sie auf. Hauptkategorie anklicken = alle ihre Unterkategorien (JavaScript unten) -->
+                <div class="border rounded p-3 filter-box">
+                    <!-- die Kategorien kommen aus der Datenbank, alle Checkboxen heissen "category" damit man mehrere wählen kann -->
+                    <!-- Hauptkategorien mit Anzahl. Pfeil klappt die Unterkategorien auf,
+                         Klick auf die Hauptkategorie wählt alle (JavaScript unten) -->
                     {% for main in categories %}
                         <div class="form-check cat-main-row">
                             <input class="form-check-input cat-main" type="checkbox" name="category"
@@ -103,7 +100,6 @@
         </div>
 
 
-        <!-- Datum -->
         <div class="col-6 col-lg">
             <button
                 class="btn {% if active.date %}btn-dark{% else %}btn-outline-secondary{% endif %} w-100 filter-btn"
@@ -120,7 +116,6 @@
                     <label for="dateFrom" class="form-label small text-muted">{% translate "Von" %}</label>
                     <input type="date" name="date_from" id="dateFrom" class="form-control mb-2"
                            value="{{ date_from|date:'Y-m-d' }}">
-                    <!-- type datumsfeld -->
 
                     <label for="dateTo" class="form-label small text-muted">{% translate "Bis" %}</label>
                     <input type="date" name="date_to" id="dateTo" class="form-control"
@@ -132,7 +127,6 @@
         </div>
 
 
-        <!-- Preis -->
         <div class="col-6 col-lg">
             <button
                 class="btn {% if active.price %}btn-dark{% else %}btn-outline-secondary{% endif %} w-100 filter-btn"
@@ -146,7 +140,7 @@
             <div class="collapse mt-2" id="preisFilter">
                 <div class="border rounded p-3 filter-box">
 
-                    <!-- NEU: Preis als Stufen. «bis 20 €» zeigt auch Gratis und bis 10 €. -->
+                    <!-- Preis als Stufen, «bis 20 €» zeigt auch Gratis und bis 10 € -->
                     <div class="small text-muted mb-2">{% translate "Höchstens" %}</div>
                     <div class="d-flex flex-wrap gap-2">
                         <input type="radio" class="btn-check" name="price" value="" id="price_any" autocomplete="off"
@@ -164,7 +158,7 @@
         </div>
 
 
-        <!-- NEU: Distanz. Von meinem Standort (fragt der Browser) oder vom Bahnhof / Zentrum aus. -->
+        <!-- Distanz ab meinem Standort, Bahnhof oder Zentrum -->
         <div class="col-6 col-lg">
             <button
                 class="btn {% if active.distance %}btn-dark{% else %}btn-outline-secondary{% endif %} w-100 filter-btn"
@@ -191,7 +185,7 @@
                     <input type="hidden" name="lng" id="userLng" value="{% if origin == 'me' %}{{ user_lng }}{% endif %}">
                     <div class="small text-danger mt-2 d-none" id="locationHint"></div>
 
-                    <!-- NEU: Schieberegler, ganz rechts = egal -->
+                    <!-- Schieberegler, ganz rechts = egal -->
                     <label for="distRange" class="form-label small text-muted mt-3 mb-1">
                         {% translate "Höchstens" %}: <strong id="distValue"></strong>
                     </label>
@@ -206,20 +200,18 @@
         </div>
 
 
-        <!-- Anwenden -->
-        <div class="col-12 col-lg-auto"> <!-- so viel wie braucht -->
+        <div class="col-12 col-lg-auto">
             <button type="submit" class="btn btn-primary w-100">
                 {% translate "Anwenden" %}
             </button>
         </div>
 
-    </div> <!-- Ende Filterzeile -->
-    </div> <!-- Ende filterPanel -->
+    </div>
+    </div>
 
     </form>
 
 
-    <!-- Aktivitäten -->
 
     <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mt-4 mb-3">
         <h2 class="mb-0">
@@ -246,14 +238,14 @@
         {% include "guide/_activity_map.html" with map_list=activities %}
 
     {% else %}
-        <div class="row g-4"> <!-- bootstrap zeile mit abstand 4 -->
+        <div class="row g-4">
             {% for activity in activities %}
                 {% include "guide/_activity_card.html" %}
             {% endfor %}
-        </div> <!-- Ende row der Karten -->
+        </div>
     {% endif %}
 
-</div> <!-- Ende container-fluid -->
+</div>
 {% endblock %}
 
 {% block scripts %}
@@ -263,7 +255,7 @@
 const T_NO_GEO = "{% autoescape off %}{% filter escapejs %}{% translate 'Dein Browser kann den Standort nicht teilen. Wähle Bahnhof oder Zentrum.' %}{% endfilter %}{% endautoescape %}";
 const T_GEO_FAILED = "{% autoescape off %}{% filter escapejs %}{% translate 'Standort nicht verfügbar. Erlaube ihn im Browser oder wähle Bahnhof oder Zentrum.' %}{% endfilter %}{% endautoescape %}";
 
-// NEU: Kategorie-Filter. Hauptkategorie an/aus = alle ihre Unterkategorien an/aus.
+// Hauptkategorie an/aus macht auch alle Unterkategorien an/aus
 // Nimmt man eine Unterkategorie weg, ist die Hauptkategorie nicht mehr ganz gewählt.
 document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".cat-main").forEach(function (main) {
@@ -282,7 +274,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-// NEU: Distanz-Schieberegler: Wert daneben anzeigen (ganz rechts = egal)
+// Distanz-Schieberegler: Wert daneben anzeigen (ganz rechts = egal)
 document.addEventListener("DOMContentLoaded", function () {
     const range = document.getElementById("distRange");
     const label = document.getElementById("distValue");
@@ -295,7 +287,7 @@ document.addEventListener("DOMContentLoaded", function () {
     show();
 });
 
-// NEU: Distanz von meinem Standort. Beim Anwenden fragt der Browser nach dem Standort (wird nicht gespeichert).
+// beim Anwenden fragt der Browser nach dem Standort (wird nicht gespeichert)
 document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("filterForm");
     const lat = document.getElementById("userLat");

@@ -4,12 +4,13 @@ from urllib.parse import quote
 from django.contrib import messages
 from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.models import User
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, Exists, OuterRef, Q, Subquery
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -20,8 +21,7 @@ from django.views.decorators.http import require_POST
 from .bus import distance_m, nearest_stops, route_links
 from .translate import translate_activity, translate_rating
 from .forms import ProfileForm, RegisterForm, ActivityForm, ContactForm, PhotoForm, ReportForm, ReviewForm, SiteInfoForm
-from .models import (Activity, ActivityImage, Category, Favorite, Location, Notification, Rating, Report, SiteInfo,
-                     VisitCounter)
+from .models import (Activity, ActivityImage, Category, Favorite, Location, Notification, Rating, Report, SiteInfo)
 
 
 def with_ratings(queryset):
@@ -41,7 +41,7 @@ def with_favorites(queryset, user):
     )
 
 
-# ---------- NEU: Ansichten Kacheln / Tabelle / Karte ----------
+# ---------- Ansichten Kacheln / Tabelle / Karte ----------
 VIEWS = ("cards", "table", "map")
 
 
@@ -62,7 +62,7 @@ def map_points(activities):
         points.append({
             "id": activity.pk,  # verbindet die Nadel mit dem Eintrag in der Liste daneben
             "title": activity.display_title,
-            "url": reverse("activity_detail", args=[activity.pk]),
+            "url": activity.get_absolute_url(),
             "category": ", ".join(c.label for c in activity.categories.all()),
             "price": activity.get_price_level_display(),
             "lat": float(location.latitude),
@@ -72,10 +72,10 @@ def map_points(activities):
 
 
 def category_tree(selected=()):
-    # Für den Filter: Hauptkategorien, darunter ihre Unterkategorien, je mit der Anzahl veröffentlichter Aktivitäten.
-    # Bei der Hauptkategorie zählen alle Unterkategorien mit (auch Vorschläge, die noch nicht freigegeben sind).
-    # Eine Aktivität kann bis zu 3 Kategorien haben. Darum pro Kategorie die Menge (set) der Aktivitäten sammeln:
-    # So zählt eine Aktivität mit Fussball und Basketball bei Sport & Bewegung nur einmal.
+    # für den Filter: Haupt- und Unterkategorien mit Anzahl Aktivitäten
+    # bei der Hauptkategorie zählen alle Unterkategorien mit
+    # eine Aktivität kann bis zu 3 Kategorien haben, darum sammeln wir sie in einem set,
+    # so wird z.B. Fussball + Basketball bei Sport nur einmal gezählt
     links = Activity.categories.through.objects.filter(activity__status="published")
     activities_per_category = {}
     for activity_id, category_id in links.values_list("activity_id", "category_id"):
@@ -97,9 +97,53 @@ def category_tree(selected=()):
     return mains
 
 
+# ---------- gibt es an diesem Ort schon etwas? ----------
+# Namen und Adressen schreibt jeder anders («Green Bagel» / «green bagel café»),
+# darum vergleichen wir nicht den Text sondern den Punkt auf der Karte:
+# höchstens 30 Meter entfernt = gleicher Ort
+SAME_PLACE_METERS = 30
+
+
+def activities_at_same_place(latitude, longitude, exclude_pk=None, statuses=("published",)):
+    if latitude is None or longitude is None:
+        return []
+    lat, lng = float(latitude), float(longitude)
+    # zuerst grob in der Datenbank mit einem kleinen Viereck (ca. 100 m) ...
+    box = 0.001
+    nearby = Activity.objects.filter(
+        status__in=statuses,
+        location__latitude__range=(lat - box, lat + box),
+        location__longitude__range=(lng - box, lng + box),
+    ).select_related("location")
+    if exclude_pk:
+        nearby = nearby.exclude(pk=exclude_pk)  # beim Bearbeiten: die eigene Aktivität nicht melden
+    # ... dann genau: Luftlinie in Metern
+    return [activity for activity in nearby
+            if distance_m(lat, lng, float(activity.location.latitude), float(activity.location.longitude)) <= SAME_PLACE_METERS]
+
+
+def nearby_activities(request):
+    # wird vom JavaScript im Formular gefragt, sobald ein Ort gewählt ist
+    # (?lat=48.17&lng=6.45), zurück kommt eine JSON Liste. nur veröffentlichte Aktivitäten,
+    # also nichts was man nicht eh sehen würde
+    try:
+        lat, lng = float(request.GET.get("lat", "")), float(request.GET.get("lng", ""))
+    except ValueError:
+        return JsonResponse({"activities": []})
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        return JsonResponse({"activities": []})
+    exclude = request.GET.get("exclude", "")
+    found = activities_at_same_place(lat, lng, exclude_pk=int(exclude) if exclude.isdigit() else None)
+    return JsonResponse({"activities": [{
+        "title": activity.display_title,
+        "url": activity.get_absolute_url(),
+        "image": activity.image.url if activity.image else "",
+    } for activity in found]})
+
+
 def own_activity_or_404(request, pk):
-    # Nur wer die Aktivität erstellt hat, darf sie bearbeiten oder löschen.
-    # NEU: der Admin auch (z.B. um einen gemeldeten Fehler zu korrigieren)
+    # bearbeiten und löschen darf nur wer es erstellt hat
+    # oder der Admin (z.B. um einen Fehler zu korrigieren)
     if request.user.is_staff:
         return get_object_or_404(Activity, pk=pk)
     return get_object_or_404(Activity, pk=pk, user=request.user)
@@ -139,12 +183,12 @@ def register(request):
     return redirect(reverse("activities") + "?register=1")
 
 
-# NEU: Preis-Filter «höchstens»: Stufe -> Text (Stufen siehe PRICE_LEVELS in models.py)
+# Preisfilter «höchstens»: Stufe -> Text (Stufen in models.py)
 PRICE_FILTER = [(0, gettext_lazy("Nur gratis")), (1, gettext_lazy("bis 10 €")), (2, gettext_lazy("bis 20 €")), (3, gettext_lazy("bis 30 €")),
                 (4, gettext_lazy("bis 50 €")), (5, gettext_lazy("bis 100 €"))]
 
 
-# NEU: Distanz-Filter. Startpunkt: eigener Standort (aus dem Browser) oder ein fester Punkt.
+# Distanzfilter: Start ist der eigene Standort oder ein fixer Punkt
 DIST_ORIGINS = {
     "gare": (48.1778971, 6.4420341),    # Bahnhof Épinal (Koordinaten von OpenStreetMap)
     "centre": (48.1746578, 6.4502294),  # Place des Vosges
@@ -153,7 +197,7 @@ DIST_MAX = 10  # km, Schieberegler ganz rechts = egal (keine Grenze)
 
 
 def local_now():
-    # NEU: jetzt, in der Zeitzone der Website (Épinal hat die gleiche Zeit wie Zürich)
+    # Uhrzeit von jetzt (Épinal hat die gleiche Zeit wie Zürich)
     return timezone.localtime()
 
 
@@ -183,7 +227,7 @@ def activities(request):
             activities = activities.filter(
                 Q(title__icontains=word)
                 | Q(description__icontains=word)
-                | Q(title_tr__icontains=word)          # NEU: auch in der Übersetzung suchen
+                | Q(title_tr__icontains=word)          # auch in der Übersetzung suchen
                 | Q(description_tr__icontains=word)
                 # Kategorien über eine Unterabfrage, damit keine Aktivität doppelt erscheint ("sport" findet auch Fussball)
                 | Q(pk__in=Activity.objects.filter(
@@ -206,7 +250,7 @@ def activities(request):
         category_count = sum(1 for c in chosen if c.parent_id not in chosen_ids)
 
     # ---------- Filter: Preis (höchstens bis zu einer Stufe) ----------
-    # NEU: ?price=2 heisst «bis 20 €» = Stufen 0, 1 und 2. Nichts gewählt = egal.
+    # ?price=2 heisst «bis 20 €» = Stufen 0, 1 und 2. Nichts gewählt = egal.
     price = request.GET.get("price", "")
     price = int(price) if price.isdigit() and int(price) in dict(PRICE_FILTER) else None
     if price is not None:
@@ -217,7 +261,7 @@ def activities(request):
     # Events mit Datum erscheinen nur, wenn ihr Datum im gewählten Zeitraum liegt.
     date_from = parse_date(request.GET.get("date_from"))
     date_to = parse_date(request.GET.get("date_to"))
-    # NEU: Events über mehrere Tage: drin, wenn sie bis mindestens date_from dauern (Ende, sonst Start)
+    # Events über mehrere Tage: drin, wenn sie bis mindestens date_from dauern (Ende, sonst Start)
     if date_from:
         activities = activities.filter(
             Q(event_date__isnull=True) | Q(event_end_date__gte=date_from)
@@ -228,9 +272,9 @@ def activities(request):
 
     activities = with_favorites(with_ratings(activities), request.user).order_by("-created_at")
 
-    # ---------- NEU: Filter: Distanz ----------
+    # ---------- Filter: Distanz ----------
     # ?dist=3&from=gare  oder  ?dist=3&from=me&lat=48.17&lng=6.45 (Standort fragt das JavaScript im Browser ab)
-    # NEU: Schieberegler in 0,5-km-Schritten, ganz rechts (10 km) = egal
+    # Schieberegler in 0,5-km-Schritten, ganz rechts (10 km) = egal
     try:
         dist = float(request.GET.get("dist", ""))
     except ValueError:
@@ -246,7 +290,7 @@ def activities(request):
                 point = (lat, lng)
         except ValueError:
             point = None
-    # Filter «Jetzt geöffnet»: vorerst weggelassen (zu wenige Öffnungszeiten eingetragen).
+    # «Jetzt geöffnet» lassen wir noch weg, es sind zu wenige Öffnungszeiten eingetragen
     # Die Prüfung dafür gibt es schon: Activity.is_open_at(local_now())
 
     if dist and point:
@@ -295,16 +339,30 @@ def activities(request):
         "date_to": date_to,
         "active": active,
         "any_filter": query or any(active.values()),
-        "filter_count": sum(1 for value in active.values() if value),  # NEU: Zahl am Filter-Knopf
+        "filter_count": sum(1 for value in active.values() if value),  # Zahl am Filter-Knopf
     })
 
 
-def activity_detail(request, pk):
+# ---------- SEO: Dateien für Suchmaschinen ----------
+def robots(request):
+    text = f"User-agent: *\nDisallow: /admin/\nSitemap: {request.build_absolute_uri('/sitemap.xml')}\n"
+    return HttpResponse(text, content_type="text/plain")
+
+
+def sitemap(request):
+    # Liste aller Seiten, die Google kennen soll (neue Aktivitäten kommen von selbst dazu)
+    paths = ["/", "/about/", "/contact/"] + [a.get_absolute_url() for a in Activity.objects.filter(status="published")]
+    urls = "".join(f"<url><loc>{request.build_absolute_uri(p)}</loc></url>" for p in paths)
+    return HttpResponse(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
+                        content_type="application/xml")
+
+
+def activity_detail(request, pk, slug=None):
     activity = get_object_or_404(
         with_favorites(with_ratings(Activity.objects.select_related("location", "user").prefetch_related("categories__parent")), request.user),
         pk=pk,
     )
-    # Entwürfe und Aktivitäten, die noch nicht freigegeben sind, sieht nur die eigene Person (und der Admin)
+    # Entwürfe und nicht freigegebene sieht nur die Person selber (und der Admin)
     if activity.status != "published" and activity.user != request.user and not request.user.is_staff:
         raise Http404
 
@@ -312,7 +370,7 @@ def activity_detail(request, pk):
     if request.user.is_authenticated:
         my_rating = Rating.objects.filter(user=request.user, activity=activity).first()
 
-    # NEU: alle Fotos zum Durchblättern, das Titelbild zuerst.
+    # alle Fotos, Titelbild zuerst
     # Eigene Fotos (oder alle für den Admin) haben einen Löschen-Knopf.
     photos = list(activity.images.select_related("user").order_by("created_at"))
     gallery = []
@@ -329,14 +387,14 @@ def activity_detail(request, pk):
         "gallery": gallery,
         "reviews": activity.ratings.select_related("user").order_by("-created_at"),
         "my_rating": my_rating,
-        # NEU: «So kommst du hin»
+        # «So kommst du hin»
         "bus_stops": nearest_stops(activity.location.latitude, activity.location.longitude),
         "route_links": route_links(activity.location.latitude, activity.location.longitude),
         "photo_form": PhotoForm(),
         # auto_id: damit die zwei Formulare auf derselben Seite verschiedene ids haben
         "report_form": ReportForm(kind="report", auto_id="report_%s"),
         "error_form": ReportForm(kind="error", auto_id="error_%s"),
-        "hours_form": ReportForm(kind="hours", auto_id="hours_%s"),  # NEU: Öffnungszeiten vorschlagen
+        "hours_form": ReportForm(kind="hours", auto_id="hours_%s"),  # Öffnungszeiten vorschlagen
     })
 
 
@@ -404,7 +462,7 @@ def add_activity(request, pk=None):
             # Knopf "Als Entwurf speichern" oder "Senden"
             was_published = activity is not None and activity.status == "published"
             in_review = activity is not None and activity.status == "review"
-            # NEU: der Admin muss sich nicht selbst freigeben. Senden = sofort online (auch nach Zurückschicken).
+            # der Admin muss sich nicht selber freigeben, bei ihm ist es sofort online
             admin_sends = request.user.is_staff and "save_draft" not in request.POST
             if admin_sends:
                 new_activity.status = "published"
@@ -414,24 +472,24 @@ def add_activity(request, pk=None):
                 # Gemeldet: bleibt in Prüfung, bis der Admin sie freigibt (sonst könnte man die Prüfung umgehen)
                 new_activity.status = "review"
             elif "save_draft" in request.POST:
-                # NEU: zurückgeschickt bleibt zurückgeschickt, bis man sie wieder sendet
+                # zurückgeschickt bleibt zurückgeschickt, bis man sie wieder sendet
                 new_activity.status = "returned" if activity and activity.status == "returned" else "draft"
             elif was_published:
                 new_activity.status = "published"  # Änderungen an einer freigegebenen Aktivität bleiben online
             else:
-                # NEU: neu gesendet (oder Entwurf gesendet): erst nach Freigabe durch den Admin sichtbar
+                # neu gesendet: erst sichtbar wenn der Admin es freigibt
                 new_activity.status = "pending"
                 new_activity.return_note = ""  # nochmals gesendet: Grund vom Zurückschicken ist erledigt
             new_activity.save()
-            # NEU: Fotos (erstes = Titelbild, entfernte löschen)
+            # Fotos (erstes = Titelbild, entfernte löschen)
             form.save_photos(new_activity, request.user)
-            # NEU: Name, Beschreibung und Bemerkungen in die andere Sprache übersetzen (DeepL)
+            # Name, Beschreibung und Bemerkungen übersetzen (DeepL)
             translate_activity(new_activity)
             # Kategorien (n:m) gehen erst, wenn die Aktivität gespeichert ist
             new_activity.categories.set(form.cleaned_data["categories"])
 
-            # NEU: «Eigene hinzufügen» + Text -> neue Unterkategorie statt «Andere», aber erst nach Freigabe im Filter.
-            # Gibt es sie schon (gross/klein egal), wird die bestehende genommen statt einer doppelten.
+            # eigener Vorschlag wird eine neue Unterkategorie, im Filter aber erst nach Freigabe.
+            # gibt es die schon (gross/klein egal), nehmen wir die statt eine doppelte
             # parent=None: Vorschlag für eine neue Hauptkategorie (aus dem Dropdown)
             for parent, suggestion, replaces in form.cleaned_data["suggestions"]:
                 suggested, _created = Category.objects.get_or_create(
@@ -452,7 +510,7 @@ def add_activity(request, pk=None):
             if was_published:
                 messages.success(request, _("Deine Änderungen wurden gespeichert."))
                 return redirect("activity_detail", pk=new_activity.pk)
-            # NEU: nach dem Senden gleich die eigene Bewertung abgeben (wenn man sie noch nicht bewertet hat)
+            # nach dem Senden gleich selber bewerten (falls noch nicht gemacht)
             review_next = None
             if not Rating.objects.filter(user=request.user, activity=new_activity).exists():
                 review_next = reverse("review_activity", args=[new_activity.pk]) + "?neu=1"
@@ -461,7 +519,7 @@ def add_activity(request, pk=None):
                 Report.objects.filter(activity=new_activity, status="open").update(status="erledigt")
                 messages.success(request, _("Gespeichert und veröffentlicht."))
                 return redirect(review_next or reverse("activity_detail", args=[new_activity.pk]))
-            # NEU: gesendet, wartet auf Freigabe
+            # gesendet, wartet auf Freigabe
             messages.success(request, _("Danke! Wir prüfen deine Aktivität. Sie erscheint innerhalb von 24 Stunden bei den Aktivitäten."))
             return redirect(review_next or reverse("my_uploads"))
         # Fehler nur in Schritt 2? Dann Schritt 2 gleich anzeigen
@@ -501,7 +559,7 @@ def delete_activity(request, pk):
     return redirect("my_uploads")
 
 
-# ---------- NEU: Deine Uploads ----------
+# ---------- Deine Uploads ----------
 
 SORT_OPTIONS = {
     "newest": (gettext_lazy("Neueste zuerst"), ["-created_at"]),
@@ -521,7 +579,7 @@ def my_uploads(request):
 
     tab = request.GET.get("tab", "all")
     if tab == "drafts":
-        # NEU: Zurückgeschickte stehen auch bei den Entwürfen, man muss sie ja noch bearbeiten
+        # zurückgeschickte stehen auch bei den Entwürfen, man muss sie ja noch bearbeiten
         mine = mine.filter(status__in=["draft", "returned"])
 
     sort = request.GET.get("sort", "newest")
@@ -530,10 +588,10 @@ def my_uploads(request):
     view = get_view(request)
 
     activities = with_ratings(mine.select_related("location").prefetch_related("categories__parent")).order_by(*SORT_OPTIONS[sort][1])
-    # 8 pro Seite: zusammen mit der "Füge hinzu"-Karte gibt das 3 volle Reihen à 3
+    # 8 pro Seite, mit der «Füge hinzu»-Karte gibt das 3 Reihen à 3
     page = Paginator(activities, 8).get_page(request.GET.get("page"))
 
-    # NEU: ungelesene Mitteilungen poppen hier auf und gelten danach als gelesen
+    # neue Mitteilungen poppen hier auf und sind dann gelesen
     new_notifications = list(request.user.notifications.filter(read=False)[:10])
     if new_notifications:
         Notification.objects.filter(pk__in=[n.pk for n in new_notifications]).update(read=True)
@@ -552,12 +610,12 @@ def my_uploads(request):
     })
 
 
-# ---------- NEU: Bewerten ----------
+# ---------- Bewerten ----------
 
 @login_required
 def review_activity(request, pk):
     activity = get_object_or_404(Activity, pk=pk)
-    # NEU: die eigene Aktivität kann man schon bewerten, solange sie auf Freigabe wartet (gleich nach dem Senden)
+    # die eigene Aktivität kann man schon bewerten während sie noch wartet
     own_waiting = activity.user == request.user and activity.status in ("pending", "returned")
     if activity.status != "published" and not own_waiting and not request.user.is_staff:
         raise Http404
@@ -577,7 +635,7 @@ def review_activity(request, pk):
                     "visited_on": form.visited_date(),
                 },
             )
-            translate_rating(saved_rating)  # NEU: Bewertung übersetzen (DeepL)
+            translate_rating(saved_rating)  # Bewertung übersetzen (DeepL)
             # Fotos aus der Bewertung erscheinen bei den Fotos der Aktivität
             for photo in form.cleaned_data["photos"]:
                 ActivityImage.objects.create(activity=activity, user=request.user, image=photo)
@@ -605,7 +663,7 @@ def review_activity(request, pk):
     })
 
 
-# ---------- NEU: Fotos hinzufügen ----------
+# ---------- Fotos hinzufügen ----------
 
 @login_required
 @require_POST
@@ -625,7 +683,7 @@ def add_photos(request, pk):
 @login_required
 @require_POST
 def delete_photo(request, pk):
-    # NEU: eigenes Foto wieder löschen (nur wer es hochgeladen hat, oder der Admin)
+    # eigenes Foto wieder löschen (nur wer es hochgeladen hat, oder der Admin)
     photo = get_object_or_404(ActivityImage, pk=pk)
     if photo.user != request.user and not request.user.is_staff:
         raise Http404
@@ -635,7 +693,7 @@ def delete_photo(request, pk):
     return redirect(reverse("activity_detail", args=[activity.pk]) + "#fotos")
 
 
-# ---------- NEU: Melden und Fehler melden ----------
+# ---------- Melden und Fehler melden ----------
 
 @login_required
 @require_POST
@@ -652,7 +710,7 @@ def report_activity(request, pk, kind):
         elif kind == "hours":
             messages.success(request, _("Danke! Wir prüfen die Öffnungszeiten und tragen sie ein."))
         else:
-            # NEU: jede Meldung (unangemessen, Spam, anderes) blendet sofort aus, bis der Admin sie geprüft hat
+            # jede Meldung blendet sofort aus, bis der Admin sie geprüft hat
             activity.status = "review"
             activity.save(update_fields=["status"])
             messages.success(request, _("Danke für deine Meldung. Die Aktivität ist ausgeblendet, bis wir sie geprüft haben."))
@@ -667,7 +725,7 @@ def report_activity(request, pk, kind):
     return redirect("activity_detail", pk=activity.pk)
 
 
-# ---------- NEU: Prüfen und Freigeben (nur Admin) ----------
+# ---------- Prüfen und Freigeben (nur Admin) ----------
 
 def safe_next(request, fallback):
     # zurück zur Seite, von der man kam (nur Adressen auf dieser Website)
@@ -681,12 +739,19 @@ def safe_next(request, fallback):
 def moderation(request):
     # Alles auf einer Seite: neue Aktivitäten, gemeldete Aktivitäten, Vorschläge für Kategorien
     base = Activity.objects.select_related("user", "location").prefetch_related("categories__parent", "reports")
+    pending = list(base.filter(status="pending").order_by("created_at"))   # älteste zuerst
+    reported = list(base.filter(status="review").order_by("updated_at"))
+    # mögliche Doppel: was gibt es am gleichen Ort schon?
+    for activity in pending + reported:
+        activity.same_place = activities_at_same_place(
+            activity.location.latitude, activity.location.longitude,
+            exclude_pk=activity.pk, statuses=("published", "pending", "review"))
     return render(request, "guide/moderation.html", {
-        "pending": base.filter(status="pending").order_by("created_at"),   # älteste zuerst
-        "reported": base.filter(status="review").order_by("updated_at"),
+        "pending": pending,
+        "reported": reported,
         "suggestions": Category.objects.filter(approved=False).select_related("parent")
                                        .annotate(activity_count=Count("activities")),
-        # NEU: offene Fehler-Meldungen zu Aktivitäten, die online sind.
+        # offene Fehlermeldungen zu Aktivitäten die online sind
         # (Meldungen blenden die Aktivität aus, die stehen oben bei «Gemeldet».)
         "reports": Report.objects.filter(status="open", activity__status="published")
                                  .select_related("activity", "user").order_by("created_at"),
@@ -713,7 +778,7 @@ def approve_activity(request, pk):
     activity.save(update_fields=["status"])
     # gemeldet und trotzdem in Ordnung: offene Meldungen als erledigt markieren
     Report.objects.filter(activity=activity, status="open").update(status="erledigt")
-    # NEU: Mitteilung an die Person, die sie hinzugefügt hat
+    # Mitteilung an die Person, die sie hinzugefügt hat
     def text():
         if was_reported:
             return _("Deine Aktivität «%(title)s» wurde geprüft und ist wieder online.") % {"title": activity.title}
@@ -724,9 +789,9 @@ def approve_activity(request, pk):
 
 
 def notify(user, text, link=""):
-    # NEU: Mitteilung erstellen (poppt bei «Deine Uploads» auf).
-    # text ist eine Funktion, die den Text baut. Sie wird einmal auf Deutsch und einmal auf Französisch
-    # aufgerufen, damit die Person die Mitteilung in ihrer Sprache sieht.
+    # Mitteilung erstellen (poppt bei Deine Uploads auf).
+    # text ist eine Funktion, sie wird einmal auf Deutsch und einmal auf Französisch
+    # aufgerufen, damit jeder die Mitteilung in seiner Sprache sieht
     with translation.override("de"):
         text_de = text()
     with translation.override("fr"):
@@ -737,8 +802,8 @@ def notify(user, text, link=""):
 @staff_member_required
 @require_POST
 def return_activity(request, pk):
-    # NEU: neue oder gemeldete Aktivität zum Überarbeiten zurückschicken, mit Grund.
-    # Sie bleibt ausgeblendet. Wenn die Person sie überarbeitet und sendet, wartet sie wieder auf Freigabe.
+    # neue oder gemeldete Aktivität mit Grund zurückschicken.
+    # bleibt ausgeblendet, nach dem Überarbeiten wartet sie wieder auf Freigabe
     activity = get_object_or_404(Activity, pk=pk, status__in=["pending", "review"])
     note = request.POST.get("message", "").strip()
     if not note:
@@ -759,8 +824,8 @@ def return_activity(request, pk):
 @staff_member_required
 @require_POST
 def return_report(request, pk):
-    # NEU: gemeldeten Fehler an die Person schicken, die die Aktivität hinzugefügt hat.
-    # Die Aktivität bleibt online (ein Fehler ist meistens klein, z.B. falsche Öffnungszeiten).
+    # Fehler an die Person schicken, die Aktivität bleibt online
+    # (ist meistens nur etwas Kleines wie falsche Öffnungszeiten)
     report = get_object_or_404(Report, pk=pk, status="open")
     activity = report.activity
     extra = request.POST.get("message", "").strip()
@@ -784,8 +849,8 @@ def return_report(request, pk):
 @staff_member_required
 @require_POST
 def reject_category(request, pk):
-    # NEU: Kategorie-Vorschlag verwerfen. Die Aktivitäten damit bekommen die Hauptkategorie
-    # (bzw. «Andere» darin), und die Person bekommt eine Mitteilung.
+    # Kategorievorschlag verwerfen, die Aktivität bekommt die Hauptkategorie
+    # und die Person eine Mitteilung
     category = get_object_or_404(Category, pk=pk, approved=False)
     if category.children.exists():
         messages.error(request, _("«%(name)s» hat Unterkategorien und kann nicht verworfen werden.") % {"name": category.name})
@@ -817,7 +882,7 @@ def reject_category(request, pk):
 
 @login_required
 def profile(request):
-    # NEU: Mein Profil. Angaben ansehen, Benutzername/E-Mail ändern, Passwort ändern.
+    # Mein Profil: Angaben ansehen und ändern, Passwort ändern
     # Zwei Formulare auf einer Seite: der Knopf (name="save_profile" oder "save_password") sagt, welches gesendet wurde.
     profile_form = ProfileForm(instance=request.user)
     password_form = PasswordChangeForm(request.user)
@@ -854,7 +919,7 @@ def profile(request):
 
 @login_required
 def notifications(request):
-    # NEU: alle Mitteilungen, neueste zuerst. Beim Anschauen gelten sie als gelesen.
+    # alle Mitteilungen, neueste zuerst
     items = list(request.user.notifications.all()[:50])
     unread_ids = [n.pk for n in items if not n.read]
     if unread_ids:
@@ -876,7 +941,7 @@ def approve_category(request, pk):
     return redirect("moderation")
 
 
-# ---------- NEU: Über mich ----------
+# ---------- Über mich ----------
 
 def about(request):
     info = SiteInfo.load()
@@ -884,8 +949,6 @@ def about(request):
     stats = {
         "activities": Activity.objects.filter(status="published").count(),
         "ratings": Rating.objects.filter(activity__status="published").count(),
-        "categories": Category.objects.filter(parent=None).count(),  # nur Hauptkategorien
-        "visitors": VisitCounter.load().visitors,
     }
     return render(request, "guide/about.html", {"info": info, "stats": stats})
 
@@ -904,7 +967,7 @@ def about_edit(request):
     return render(request, "guide/about_edit.html", {"form": form, "info": info})
 
 
-# ---------- NEU: Kontakt ----------
+# ---------- Kontakt ----------
 
 def contact(request):
     info = SiteInfo.load()
@@ -918,7 +981,7 @@ def contact(request):
             messages.success(request, _("Danke für deine Nachricht! Ich melde mich so bald wie möglich."))
             return redirect("contact")
     else:
-        # Angemeldet: Name und E-Mail schon ausfüllen. ?topic=problem wählt das Thema vor (Link im Footer)
+        # wenn angemeldet: Name und E-Mail schon ausgefüllt, ?topic=problem wählt das Thema vor
         initial = {"topic": request.GET.get("topic", "question")}
         if request.user.is_authenticated:
             initial.update({"name": request.user.username, "email": request.user.email})

@@ -1,10 +1,9 @@
 {% load i18n %}
 {% comment %}
-Kategorien beim Hinzufügen: bis zu 3. Pro Kategorie eine Zeile mit Dropdown (Hauptkategorie).
-Hat die Hauptkategorie Unterkategorien, erscheint darunter «Genauer?» mit Knöpfen (z.B. Fussball, Klettern).
-Man kann mehrere antippen (z.B. Restaurant und Café). «Nein, allgemein» hat keinen name und wird nicht gesendet:
-nichts angetippt heisst allgemein.
-Zeile 2 und 3 erscheinen erst nach Klick auf «Weitere Kategorie». JavaScript dazu in add_activity.html.
+Kategorien beim Hinzufügen, bis zu 3. Pro Zeile ein Dropdown mit der Hauptkategorie,
+darunter bei Bedarf «Genauer?» (z.B. Fussball, Klettern), man kann mehrere wählen.
+«Nein, allgemein» hat keinen name und wird nicht mitgeschickt.
+Zeile 2 und 3 kommen erst bei «Weitere Kategorie» (JavaScript in add_activity.html).
 {% endcomment %}
 {% for row in form.category_rows %}
     <div class="category-row mb-3 {% if row.hidden %}d-none{% endif %}" data-row="{{ row.i }}">

@@ -5,13 +5,15 @@
 
 {% block title %}{{ activity.display_title }} · Épinal à la carte{% endblock %}
 
+{% block description %}{{ activity.display_description|truncatechars:155 }}{% endblock %}
+
 {% block content %}
 <div class="detail">
 
     <a href="{% url 'activities' %}" class="link-secondary small"><i class="bi bi-arrow-left me-1"></i>{% translate "Alle Aktivitäten" %}</a>
 
     {% if user.is_staff and activity.status == 'pending' or user.is_staff and activity.status == 'review' %}
-        <!-- NEU: nur für den Admin -->
+        <!-- nur für den Admin -->
         <div class="alert alert-info mt-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
             <span>
                 <strong>{% if activity.status == 'review' %}{% translate "Gemeldet" %}{% else %}{% translate "Wartet auf Freigabe" %}{% endif %}.</strong>
@@ -19,12 +21,12 @@
             </span>
             <form method="post" action="{% url 'approve_activity' activity.pk %}">
                 {% csrf_token %}
-                <input type="hidden" name="next" value="{% url 'activity_detail' activity.pk %}">
+                <input type="hidden" name="next" value="{{ activity.get_absolute_url }}">
                 <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check-lg me-1"></i>{% translate "Freigeben" %}</button>
             </form>
         </div>
     {% elif activity.status == 'returned' %}
-        <!-- NEU: zurückgeschickt, mit dem Grund vom Admin -->
+        <!-- zurückgeschickt, mit dem Grund -->
         <div class="alert alert-warning mt-3">
             <strong>{% translate "Zurückgeschickt." %}</strong> {{ activity.return_note }}
             {% if activity.user == user %}
@@ -48,7 +50,6 @@
         </div>
     {% endif %}
 
-    <!-- Titel und Bewertung -->
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mt-3 mb-4">
         <div>
             {% for category in activity.categories.all %}<span class="badge cat-badge me-1 mb-2">{{ category.label }}</span>{% endfor %}
@@ -64,7 +65,6 @@
             </div>
         </div>
 
-        <!-- Grosser Bewerten-Knopf -->
         <div class="d-flex flex-wrap gap-2">
             {% if activity.status == 'published' %}
                 <!-- Herz zum Speichern (gleiches JavaScript wie auf den Karten) -->
@@ -85,7 +85,7 @@
                 {% endif %}
             {% endif %}
             {% if activity.status == 'published' %}
-                <!-- NEU: Bewerten grün umrandet mit grünem Stern -->
+                <!-- Bewerten-Knopf grün umrandet -->
                 <a href="{% url 'review_activity' activity.pk %}" class="btn btn-outline-main btn-lg rounded-pill px-4">
                     <i class="bi bi-star-fill me-1"></i>{% if my_rating %}{% translate "Bewertung ändern" %}{% else %}{% translate "Bewerten" %}{% endif %}
                 </a>
@@ -99,11 +99,10 @@
 
     <div class="row g-4">
 
-        <!-- Linke Spalte: Bilder, Beschreibung, Bewertungen -->
         <div class="col-lg-8">
 
-            <!-- NEU: alle Fotos zum Durchblättern (Titelbild zuerst). Wischen auf dem Handy, Pfeile am Computer.
-                 Klick auf ein Foto öffnet es in voller Grösse. JavaScript unten. -->
+            <!-- alle Fotos zum Durchblättern, Titelbild zuerst. am Handy wischen, am Computer Pfeile,
+                 Klick macht das Foto gross -->
             <section id="fotos" class="mb-5">
                 {% if gallery %}
                     <div class="gallery mb-2">
@@ -144,17 +143,15 @@
                 {% endif %}
             </section>
 
-            <!-- Beschreibung -->
             <section class="mb-5">
                 <h2 class="h5">{% translate "Über diese Aktivität" %}</h2>
                 <p class="detail-text">{{ activity.display_description|linebreaksbr }}</p>
                 {% if activity.is_translated %}
-                    <!-- NEU: Hinweis, dass der Text automatisch übersetzt ist -->
+                    <!-- Hinweis dass der Text automatisch übersetzt wurde -->
                     <p class="small text-muted"><i class="bi bi-translate me-1"></i>{% translate "Automatisch übersetzt mit DeepL" %}</p>
                 {% endif %}
             </section>
 
-            <!-- Bewertungen -->
             <section id="bewertungen">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h2 class="h5 mb-0">{% translate "Bewertungen" %} ({{ reviews|length }})</h2>
@@ -184,7 +181,6 @@
             </section>
         </div>
 
-        <!-- Rechte Spalte: Infos -->
         <div class="col-lg-4">
             <div class="info-box">
                 <ul class="list-unstyled mb-0">
@@ -199,7 +195,7 @@
 
                 {% with lines=activity.opening_hours_lines %}
                 {% if lines or activity.hours_note %}
-                    <!-- NEU: Öffnungszeiten weiter oben, gleich nach Adresse und Preis -->
+                    <!-- Öffnungszeiten gleich nach Adresse und Preis -->
                     <hr>
                     <h3 class="h6">{% translate "Öffnungszeiten" %}</h3>
                     {% if lines %}
@@ -214,7 +210,7 @@
                         <p class="small text-muted mb-0 mt-1">{{ activity.display_hours_note|linebreaksbr }}</p>
                     {% endif %}
                 {% else %}
-                    <!-- NEU: Titel auch ohne Öffnungszeiten, mit Knopf zum Hinzufügen -->
+                    <!-- Titel auch ohne Öffnungszeiten, mit Knopf zum Hinzufügen -->
                     <hr>
                     <h3 class="h6">{% translate "Öffnungszeiten" %}</h3>
                     <p class="small text-muted mb-2">{% translate "Noch keine Öffnungszeiten eingetragen." %}</p>
@@ -234,7 +230,7 @@
                 {% endwith %}
 
                 {% if activity.location.latitude and activity.location.longitude %}
-                    <!-- NEU: kleine Karte mit dem Ort -->
+                    <!-- kleine Karte -->
                     <div id="detailMap" class="detail-map"
                          data-lat="{{ activity.location.latitude|unlocalize }}"
                          data-lon="{{ activity.location.longitude|unlocalize }}"
@@ -246,11 +242,11 @@
                 {% endif %}
 
                 {% if route_links or activity.transport_note %}
-                    <!-- NEU: So kommst du hin. Route öffnet Google Maps mit dem eigenen Standort als Start. -->
+                    <!-- So kommst du hin: Route öffnet Google Maps vom eigenen Standort aus -->
                     <hr>
                     <h3 class="h6">{% translate "So kommst du hin" %}</h3>
                     {% if route_links %}
-                        <!-- NEU: deutlich zeigen, dass die Knöpfe Google Maps öffnen -->
+                        <!-- zeigen dass die Knöpfe Google Maps öffnen -->
                         <div class="maps-label"><i class="bi bi-google me-1"></i>{% translate "Route in Google Maps öffnen" %}</div>
                         <div class="d-flex flex-wrap gap-2">
                             {% for link in route_links %}
@@ -281,7 +277,7 @@
                         <p class="small text-muted mb-2">{% translate "Haltestellen und Linien von Imagine, dem Bus in Épinal." %}</p>
                     {% endif %}
                     {% if activity.transport_note %}
-                        <!-- NEU: eigener Titel, damit die Zusatzinfos nicht versteckt sind -->
+                        <!-- eigener Titel damit man die Zusatzinfos sieht -->
                         <h4 class="h6 mt-3 mb-1">{% translate "Weitere Infos zum Weg" %}</h4>
                         <p class="small mb-0">{{ activity.display_transport_note|linebreaksbr }}</p>
                     {% endif %}
@@ -357,7 +353,7 @@
     </div>
 </div>
 
-<!-- NEU: Kästchen: Öffnungszeiten vorschlagen (geht zur Prüfung an den Admin) -->
+<!-- Kästchen: Öffnungszeiten vorschlagen -->
 <div class="modal fade" id="hoursModal" tabindex="-1" aria-labelledby="hoursModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form method="post" action="{% url 'suggest_hours' activity.pk %}" class="modal-content">
@@ -406,7 +402,7 @@
 {% endif %}
 
 {% if gallery %}
-<!-- NEU: Fotos gross anschauen. Klick auf ein Foto öffnet es hier, durchblättern, mit dem Kreuz schliessen. -->
+<!-- Foto gross anschauen und durchblättern -->
 <div class="modal fade photo-viewer" id="photoViewer" tabindex="-1" aria-label="{% translate "Fotos gross" %}" aria-hidden="true">
     <div class="modal-dialog modal-fullscreen">
         <div class="modal-content">
@@ -416,7 +412,7 @@
                     <div class="viewer-slide">
                         <img src="{{ photo.url }}" alt="{% blocktranslate with n=forloop.counter title=activity.display_title %}Foto {{ n }} von {{ title }}{% endblocktranslate %}" loading="lazy">
                         {% if photo.delete_url %}
-                            <!-- NEU: eigenes Foto löschen (erster Klick fragt nach, zweiter löscht) -->
+                            <!-- eigenes Foto löschen (erster Klick fragt nach, zweiter löscht) -->
                             <form method="post" action="{{ photo.delete_url }}" class="viewer-delete">
                                 {% csrf_token %}
                                 <button type="submit" class="btn btn-sm btn-light rounded-pill"
@@ -441,7 +437,7 @@
 
 {% block scripts %}
 <script>
-// NEU: Fotos gross (Lightbox). Klick auf ein Foto in der Galerie öffnet es, durchblättern, Kreuz oder Esc schliesst.
+// Lightbox: Klick auf ein Foto macht es gross, mit Kreuz oder Esc wieder zu
 document.addEventListener("DOMContentLoaded", function () {
     const viewer = document.getElementById("photoViewer");
     if (!viewer) return;
@@ -464,7 +460,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
     viewer.addEventListener("shown.bs.modal", () => go(startIndex, false));
-    // NEU: Löschen erst beim zweiten Klick
+    // löschen erst beim zweiten Klick
     viewer.querySelectorAll(".viewer-delete button").forEach(function (button) {
         button.addEventListener("click", function (e) {
             if (button.dataset.asked) return;
@@ -485,7 +481,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 });
 
-// NEU: Fotos durchblättern (Pfeile, Vorschaubilder, Zähler). Wischen geht ohne JavaScript (scroll-snap im CSS).
+// Fotos durchblättern, Wischen geht auch ohne JavaScript (scroll-snap im CSS)
 document.addEventListener("DOMContentLoaded", function () {
     const track = document.getElementById("galleryTrack");
     if (!track) return;
@@ -535,7 +531,7 @@ document.addEventListener("DOMContentLoaded", function () {
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         // OpenStreetMap verlangt zu wissen, von welcher Website die Anfrage kommt (sonst "Access blocked").
-        // Django schickt das standardmässig nicht mit, deshalb hier nur für die Kartenbilder erlauben.
+        // Django schickt das normalerweise nicht mit, darum nur für die Kartenbilder erlaubt
         referrerPolicy: "strict-origin-when-cross-origin",
         attribution: "&copy; {{ osm_credit|escapejs }}",
     }).addTo(map);

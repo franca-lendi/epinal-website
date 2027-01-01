@@ -1,6 +1,6 @@
-# NEU: alle schon hochgeladenen JPG-Fotos im Ordner media verkleinern (gleiche Regeln wie beim Hochladen).
+# verkleinert alle schon hochgeladenen JPGs im media Ordner
 # Starten mit:  python manage.py shrink_photos
-# Achtung: überschreibt die Fotos. Vorher eine Kopie vom Ordner media machen.
+# Achtung: die Fotos werden überschrieben, vorher eine Kopie machen
 import os
 
 from django.conf import settings

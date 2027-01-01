@@ -1,5 +1,5 @@
-# NEU: alle Aktivitäten und Bewertungen übersetzen, die noch keine Übersetzung haben
-# (z.B. nachdem du den DeepL-Schlüssel eingetragen hast).
+# übersetzt alles was noch keine Übersetzung hat
+# (z.B. wenn man den DeepL-Schlüssel erst später einträgt)
 #   python manage.py translate_all
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError

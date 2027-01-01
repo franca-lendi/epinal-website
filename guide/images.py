@@ -1,8 +1,8 @@
-# NEU: Fotos beim Hochladen verkleinern.
-# Handyfotos sind oft 3 bis 5 MB gross. Für die Website reichen 1600 Pixel an der längsten Seite,
-# dann ist ein Foto meistens nur noch 200 bis 400 KB gross. Das spart Speicherplatz auf dem Server
-# und die Seiten laden schneller. Ausserdem werden die EXIF-Daten entfernt, darin steht bei
-# Handyfotos oft der genaue Ort, an dem das Foto gemacht wurde (Datenschutz).
+# Fotos beim Hochladen verkleinern
+# Handyfotos sind oft 3-5 MB, für die Website reichen 1600 Pixel an der längsten Seite,
+# dann sind es nur noch etwa 200-400 KB. spart Speicher und die Seite lädt schneller.
+# ausserdem werden die EXIF-Daten gelöscht, dort steht bei Handyfotos oft der Standort
+# drin (Datenschutz)
 import io
 import os
 

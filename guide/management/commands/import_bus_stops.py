@@ -1,5 +1,5 @@
-# NEU: Bushaltestellen und Linien vom Imagine-Netz (Épinal) aus den offenen Fahrplandaten laden.
-# Daten: transport.data.gouv.fr, Licence Ouverte 2.0 (Etalab). Ändert sich der Fahrplan, einfach nochmals ausführen.
+# lädt die Bushaltestellen und Linien von Épinal (Imagine) aus den offenen Fahrplandaten
+# Daten: transport.data.gouv.fr (Licence Ouverte 2.0). Bei neuem Fahrplan einfach nochmals laufen lassen
 #   python manage.py import_bus_stops                 (lädt die aktuelle Datei herunter)
 #   python manage.py import_bus_stops --file gtfs.zip (eine heruntergeladene Datei verwenden)
 import csv
@@ -15,7 +15,7 @@ from django.db import transaction
 from guide.models import BusStop
 
 GTFS_URL = "https://transport.data.gouv.fr/resources/80461/download"
-# Schulbusse fahren nur ein paar Mal am Tag. Linien mit weniger Fahrten lassen wir weg.
+# Schulbusse fahren nur ein paar Mal am Tag, solche Linien lassen wir weg
 MIN_TRIPS = 10
 
 
@@ -69,7 +69,7 @@ class Command(BaseCommand):
         stops = {s["stop_id"]: s for s in read_csv(archive, "stops.txt")}
 
         def station_id(stop_id):
-            # Haltekanten (Quai A, Quai B ...) zur Haltestelle zusammenfassen
+            # die verschiedenen Haltekanten (Quai A, B ...) zu einer Haltestelle machen
             parent = stops.get(stop_id, {}).get("parent_station")
             return parent if parent in stops else stop_id
 
@@ -95,8 +95,8 @@ class Command(BaseCommand):
             stop_name = stop["stop_name"].strip()
             if stop_name.islower():
                 stop_name = stop_name.title()  # "maurice ravel" -> "Maurice Ravel"
-            new_stops.append(BusStop(name=stop_name, latitude=float(stop["stop_lat"]),
-                                     longitude=float(stop["stop_lon"]), lines=lines))
+            new_stops.append(BusStop(name=stop_name, latitude=round(float(stop["stop_lat"]), 7),
+                                     longitude=round(float(stop["stop_lon"]), 7), lines=lines))
 
         if not new_stops:
             raise CommandError("Keine Haltestellen gefunden, alte Daten bleiben.")

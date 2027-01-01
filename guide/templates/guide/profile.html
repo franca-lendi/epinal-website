@@ -4,7 +4,7 @@
 {% block title %}{% translate "Mein Profil" %} · Épinal à la carte{% endblock %}
 
 {% block content %}
-<!-- NEU: Mein Profil -->
+<!-- Mein Profil -->
 <div class="mx-auto" style="max-width: 720px;">
     <h1 class="mb-1">{% translate "Mein Profil" %}</h1>
     <p class="text-muted mb-4">{% blocktranslate with date=user.date_joined|date:"F Y" %}Dabei seit {{ date }}{% endblocktranslate %}</p>

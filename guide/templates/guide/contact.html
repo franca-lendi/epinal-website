@@ -8,7 +8,6 @@
 {% block content %}
 <div class="row g-5">
 
-    <!-- Links: Kontaktdaten -->
     <div class="col-lg-5">
         <h1 class="mb-2">{% translate "Kontakt" %}</h1>
         <p class="text-muted">{% translate "Du hast eine Frage, einen Tipp für eine Aktivität oder etwas funktioniert nicht? Schreib mir." %}</p>
@@ -24,26 +23,12 @@
             </div>
         </div>
 
-        <!-- nur anzeigen, was im "Über mich" ausgefüllt ist -->
+        <!-- Ort; schreiben kann man über das Formular -->
         <ul class="list-unstyled contact-list">
-            {% if info.email %}
-                <li><i class="bi bi-envelope"></i><a href="mailto:{{ info.email }}">{{ info.email }}</a></li>
-            {% endif %}
-            {% if info.instagram %}
-                <li><i class="bi bi-instagram"></i><a href="https://instagram.com/{{ info.instagram }}" target="_blank" rel="noopener">@{{ info.instagram }}</a></li>
-            {% endif %}
-            {% if info.other_link %}
-                <li><i class="bi bi-link-45deg"></i><a href="{{ info.other_link }}" target="_blank" rel="noopener">{{ info.other_link }}</a></li>
-            {% endif %}
             <li><i class="bi bi-geo-alt"></i>{% translate "Épinal, Vosges (Frankreich)" %}</li>
         </ul>
-
-        {% if user.is_staff and not info.email and not info.instagram %}
-            <p class="small text-muted">{% translate "Noch keine Kontaktdaten eingetragen." %} <a href="{% url 'about_edit' %}">{% translate "Jetzt ergänzen" %}</a></p>
-        {% endif %}
     </div>
 
-    <!-- Rechts: Formular -->
     <div class="col-lg-7">
         <div class="contact-box">
             <h2 class="h5 mb-3">{% translate "Nachricht schreiben" %}</h2>

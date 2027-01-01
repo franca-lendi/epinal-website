@@ -757,10 +757,6 @@ msgstr "Avis"
 msgid "Kategorien"
 msgstr "Catégories"
 
-#: guide/templates/guide/about.html:73
-msgid "Besucher:innen"
-msgstr "Visiteurs·euses"
-
 #: guide/templates/guide/about.html:79 guide/templates/guide/favorites.html:22
 msgid "Aktivitäten entdecken"
 msgstr "Découvrir les activités"
@@ -2024,3 +2020,18 @@ msgstr "Filtres"
 
 msgid "Filter ein- oder ausblenden"
 msgstr "Afficher ou masquer les filtres"
+
+msgid "An dieser Adresse gibt es schon:"
+msgstr "Il y a déjà quelque chose à cette adresse :"
+
+msgid "Ist es das Gleiche? Dann kannst du dort auch eine Bewertung schreiben und deine Fotos hochladen."
+msgstr "C’est le même endroit ? Tu peux aussi y ajouter ton avis et tes photos."
+
+msgid "Ist es etwas anderes? Dann mach einfach weiter."
+msgstr "C’est autre chose ? Continue simplement."
+
+msgid "Am gleichen Ort gibt es schon:"
+msgstr "Au même endroit, il y a déjà :"
+
+msgid "Konten"
+msgstr "Comptes"

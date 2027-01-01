@@ -24,7 +24,7 @@ class RegisterForm(UserCreationForm):
 
     def clean_username(self):
         username = self.cleaned_data["username"]
-        # Kein @ im Benutzernamen, sonst könnte man ihn beim Login mit einer E-Mail verwechseln
+        # kein @ im Benutzernamen, sonst sieht es beim Login wie eine E-Mail aus
         if "@" in username:
             raise forms.ValidationError(_("Der Benutzername darf kein @ enthalten."))
         return username
@@ -36,7 +36,7 @@ class RegisterForm(UserCreationForm):
         return email
 
 
-# ---------- NEU: Profil (Benutzername und E-Mail ändern) ----------
+# ---------- Profil: Benutzername und E-Mail ändern ----------
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = User
@@ -63,15 +63,15 @@ class ProfileForm(forms.ModelForm):
 
 
 class ActivityForm(forms.ModelForm):
-    # Diese Felder gehören zur Location, nicht zur Activity.
-    # Die Adresssuche (JavaScript in add_activity.html) füllt sie automatisch aus.
+    # diese Felder gehören zur Location und nicht zur Activity,
+    # die Adresssuche füllt sie automatisch aus
     address = forms.CharField(label=_("Adresse"), max_length=255, required=False)
     postal_code = forms.CharField(label=_("PLZ"), max_length=10, required=False)
     city = forms.CharField(label=_("Ort"), max_length=100, initial="Épinal")
     latitude = forms.DecimalField(max_digits=10, decimal_places=7, required=False, widget=forms.HiddenInput)
     longitude = forms.DecimalField(max_digits=10, decimal_places=7, required=False, widget=forms.HiddenInput)
 
-    # Welche Felder zu Schritt 2 gehören (für die Fehleranzeige)
+    # welche Felder in Schritt 2 sind (damit man dort die Fehler zeigt)
     STEP2_FIELDS = {"website", "phone", "email", "hours_note", "hours_always", "transport_note"} | {
         f"hours_{code}_{part}" for code, _short, _name in WEEKDAYS
         for part in ("closed", "open1", "close1", "open2", "close2")
@@ -129,16 +129,16 @@ class ActivityForm(forms.ModelForm):
         self.setup_categories()
         self.setup_opening_hours()
         self.setup_photos()
-        # NEU: Preis bei einer neuen Aktivität nicht vorwählen, man soll bewusst eine Stufe antippen
+        # beim Preis ist nichts vorausgewählt, man soll selber eine Stufe wählen
         self.fields["price_level"].error_messages["required"] = _("Bitte wähle einen Preis.")
         if not self.instance.pk:
             self.initial["price_level"] = None
 
-    # ---------- NEU: mehrere Fotos auf einmal ----------
+    # ---------- mehrere Fotos auf einmal ----------
     def setup_photos(self):
-        # Das erste Foto wird das Titelbild (Activity.image), die anderen kommen zu den Fotos (ActivityImage).
-        # Foto ist zum Senden Pflicht, für einen Entwurf nicht (Prüfung in clean).
-        # Darum nicht required=True (sonst ginge kein Entwurf ohne Foto), aber ohne «(optional)» anzeigen.
+        # das erste Foto wird das Titelbild, die anderen kommen zu den weiteren Fotos
+        # zum Senden braucht es ein Foto, für einen Entwurf nicht (wird in clean geprüft)
+        # darum nicht required=True, sonst könnte man keinen Entwurf ohne Foto speichern
         self.fields["photos"] = MultipleImageField(
             label=_("Fotos"), required=False,
             help_text=_("Du kannst mehrmals Fotos auswählen (höchstens %(max)s auf einmal). "
@@ -155,8 +155,8 @@ class ActivityForm(forms.ModelForm):
         self.fields["delete_photos"] = forms.MultipleChoiceField(
             required=False, choices=[(p["value"], p["value"]) for p in self.existing_photos],
         )
-        # NEU: welches Foto das Titelbild ist ("new:2" = drittes neues Foto, "15" = vorhandenes Foto Nr. 15)
-        # und welcher Ausschnitt davon zu sehen ist ("50% 30%"). Beides füllt das JavaScript aus.
+        # welches Foto das Titelbild ist ("new:2" = drittes neues Foto, "15" = Foto Nr. 15)
+        # und welcher Ausschnitt davon (z.B. "50% 30%"), beides kommt vom JavaScript
         self.fields["cover_choice"] = forms.CharField(required=False, widget=forms.HiddenInput)
         self.fields["image_position"] = forms.RegexField(
             regex=r"^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$", required=False, widget=forms.HiddenInput,
@@ -168,7 +168,7 @@ class ActivityForm(forms.ModelForm):
         return check_photos(self.cleaned_data["photos"])
 
     def save_photos(self, activity, user):
-        # Nach dem Speichern der Aktivität aufrufen (die Fotos brauchen ihre id)
+        # erst nach dem Speichern aufrufen, die Fotos brauchen die id der Aktivität
         delete = set(self.cleaned_data.get("delete_photos") or [])
         old_cover = activity.image.name if activity.image else ""
         if "cover" in delete:
@@ -178,11 +178,11 @@ class ActivityForm(forms.ModelForm):
         new_photos = list(self.cleaned_data.get("photos") or [])
 
         def move_cover_to_photos():
-            # bisheriges Titelbild bleibt als normales Foto erhalten
+            # das alte Titelbild bleibt als normales Foto
             if activity.image:
                 ActivityImage.objects.create(activity=activity, user=activity.user, image=activity.image.name)
 
-        # NEU: selbst gewähltes Titelbild
+        # selbst gewähltes Titelbild
         choice = self.cleaned_data.get("cover_choice") or ""
         if choice.startswith("new:") and choice[4:].isdigit() and int(choice[4:]) < len(new_photos):
             move_cover_to_photos()
@@ -199,13 +199,13 @@ class ActivityForm(forms.ModelForm):
         for photo in new_photos:
             ActivityImage.objects.create(activity=activity, user=user, image=photo)
         if not activity.image:
-            # Titelbild entfernt: das nächste eigene Foto wird Titelbild
+            # wenn das Titelbild gelöscht wird, nimmt es das nächste Foto
             first = activity.images.filter(user=activity.user).order_by("created_at").first()
             if first:
                 activity.image = first.image.name
                 first.delete()
 
-        # NEU: Bildausschnitt. Neues Titelbild ohne gewählten Ausschnitt: Mitte.
+        # neues Titelbild ohne Ausschnitt = Mitte
         position = self.cleaned_data.get("image_position")
         new_cover = (activity.image.name if activity.image else "") != old_cover
         if position:
@@ -214,9 +214,9 @@ class ActivityForm(forms.ModelForm):
             activity.image_position = "50% 50%"
         activity.save(update_fields=["image", "image_position"])
 
-    # ---------- NEU: Öffnungszeiten pro Wochentag ----------
+    # ---------- Öffnungszeiten pro Wochentag ----------
     def setup_opening_hours(self):
-        # Pro Tag: geschlossen (Häkchen), erste Zeit (open1-close1) und eine zweite nach einer Pause (open2-close2)
+        # pro Tag: geschlossen, eine Zeit (open1-close1) und eine zweite nach der Pause (open2-close2)
         self.fields["hours_always"] = forms.BooleanField(
             required=False, label=_("Immer offen (24/7)"),
             widget=forms.CheckboxInput(attrs={"class": "form-check-input", "role": "switch"}),
@@ -259,7 +259,7 @@ class ActivityForm(forms.ModelForm):
         return days
 
     def build_opening_hours(self, cleaned):
-        # Aus den Feldern das JSON für das Model bauen (siehe Activity.opening_hours)
+        # aus den Feldern wird das JSON fürs Model gebaut
         if cleaned.get("hours_always"):
             return {"always_open": True, "days": {}}
         days = {}
@@ -274,7 +274,7 @@ class ActivityForm(forms.ModelForm):
                 if start and end:
                     if start == end:
                         self.add_error(f"hours_{code}_open{n}", _("%(day)s: Beginn und Ende sind gleich.") % {"day": name})
-                    # Ende vor Beginn ist erlaubt: geht über Mitternacht (z.B. Bar 18:00–02:00)
+                    # Ende vor Beginn geht, das heisst über Mitternacht (z.B. Bar 18:00–02:00)
                     slots.append([start.strftime("%H:%M"), end.strftime("%H:%M")])
                 elif start or end:
                     self.add_error(f"hours_{code}_open{n}", _("%(day)s: bitte Beginn und Ende angeben.") % {"day": name})
@@ -290,13 +290,12 @@ class ActivityForm(forms.ModelForm):
     MAX_CATEGORIES = 3
 
     def setup_categories(self):
-        # Bis zu 3 Kategorien. Pro Kategorie: Hauptkategorie im Dropdown (main_1, main_2, main_3),
-        # danach «Genauer?» mit den Unterkategorien dieser Hauptkategorie (sub_1, sub_2, sub_3, freiwillig).
-        # Bei «Genauer?» kann man mehrere antippen, z.B. Restaurant und Café.
+        # bis zu 3 Kategorien, pro Zeile ein Dropdown mit der Hauptkategorie
+        # darunter «Genauer?» mit den Unterkategorien (freiwillig)
+        # man kann mehrere anwählen, z.B. Restaurant und Café
         current = list(self.instance.categories.select_related("parent")) if self.instance.pk else []
         all_categories = list(Category.objects.order_by("position", "name"))
         current_mains = {c.parent_id or c.pk for c in current}
-        # Vorschläge (noch nicht freigegeben) nur zeigen, wenn diese Aktivität schon so einen hat
         mains = [c for c in all_categories if c.parent_id is None and (c.approved or c.pk in current_mains)]
         for main in mains:
             main.subs = [c for c in all_categories if c.parent_id == main.pk and (c.approved or c in current)]
@@ -304,7 +303,7 @@ class ActivityForm(forms.ModelForm):
         self.mains_by_id = {str(main.pk): main for main in mains}
         sub_ids = [sub.pk for main in mains for sub in main.subs]
 
-        # Dropdown: alle Hauptkategorien, zuletzt «Keine passt? Eigene hinzufügen» (Wert "new")
+        # im Dropdown kommt ganz unten «Eigene hinzufügen» (Wert "new")
         main_choices = [("", _("Kategorie wählen"))]
         main_choices += [(main.pk, main.display_name if main.approved else "%s (%s)" % (main.display_name, _("Vorschlag")))
                          for main in mains]
@@ -321,15 +320,14 @@ class ActivityForm(forms.ModelForm):
             self.fields[f"sub_{i}"] = forms.ModelMultipleChoiceField(
                 queryset=Category.objects.filter(pk__in=sub_ids), required=False,
             )
-            # NEU: eigener Vorschlag in dieser Zeile, wenn bei «Genauer?» «Eigene hinzufügen» gewählt ist
+            # eigener Vorschlag, wenn man «Eigene hinzufügen» gewählt hat
             self.fields[f"new_{i}"] = forms.CharField(
                 label=_("Was fehlt?"), max_length=60, required=False,
                 help_text=_("Wir schauen uns deinen Vorschlag an und nehmen ihn in die Liste auf."),
                 widget=forms.TextInput(attrs={"class": "form-control", "placeholder": _("z.B. Rudern, Bäckerei …")}),
             )
 
-        # beim Bearbeiten: gespeicherte Kategorien in die Zeilen eintragen,
-        # Unterkategorien derselben Hauptkategorie zusammen in eine Zeile (z.B. Restaurant und Café)
+        # Unterkategorien mit der gleichen Hauptkategorie in eine Zeile
         rows = {}  # Hauptkategorie -> Liste der gewählten Unterkategorien
         for category in current:
             rows.setdefault(category.parent_id or category.pk, [])
@@ -358,12 +356,11 @@ class ActivityForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        # Ohne Koordinaten gehen Distanzfilter und Karte nicht, deshalb Pflicht
         if cleaned.get("latitude") is None or cleaned.get("longitude") is None:
             self.add_error("address", _("Bitte wähle eine Adresse aus den Vorschlägen oder klicke auf die Karte."))
         cleaned["opening_hours"] = self.build_opening_hours(cleaned)
 
-        # NEU: Start- und Enddatum. Ohne Enddatum dauert der Event einen Tag (Ende = Start).
+        # Start- und Enddatum, ohne Ende dauert der Event nur einen Tag
         start, end = cleaned.get("event_date"), cleaned.get("event_end_date")
         if end and not start:
             self.add_error("event_date", _("Bitte gib auch ein Startdatum an."))
@@ -372,14 +369,14 @@ class ActivityForm(forms.ModelForm):
         elif start and not end:
             cleaned["event_end_date"] = start
 
-        # NEU: Foto Pflicht beim Senden (Knopf «Als Entwurf speichern» heisst save_draft)
+        # beim Senden braucht es ein Foto («Als Entwurf speichern» heisst save_draft)
         if "save_draft" not in self.data:
             delete = set(cleaned.get("delete_photos") or [])
             kept = [p for p in self.existing_photos if p["value"] not in delete]
             if not cleaned.get("photos") and not kept and "photos" not in self.errors:
                 self.add_error("photos", _("Bitte füge ein Foto hinzu, damit man sieht, wie es dort aussieht."))
 
-        # Kategorien aus den Zeilen zusammensetzen: Unterkategorie, wenn gewählt, sonst die Hauptkategorie
+        # wenn eine Unterkategorie gewählt ist nehmen wir die, sonst die Hauptkategorie
         categories = []
         suggestions = []  # (Hauptkategorie oder None, eingetippter Vorschlag, Kategorie, die er ersetzt)
         chosen_mains = set()
@@ -389,7 +386,7 @@ class ActivityForm(forms.ModelForm):
                 continue
             text = (cleaned.get(f"new_{i}") or "").strip()
             if value == "new":
-                # «Keine passt? Eigene hinzufügen» im Dropdown: Vorschlag für eine neue Hauptkategorie
+                # «Eigene hinzufügen» im Dropdown = Vorschlag für eine neue Hauptkategorie
                 if text:
                     suggestions.append((None, text, None))
                 else:
@@ -417,7 +414,7 @@ class ActivityForm(forms.ModelForm):
         return cleaned
 
 
-# ---------- NEU: Fotos hinzufügen (mehrere auf einmal) ----------
+# ---------- Fotos hinzufügen ----------
 
 MAX_PHOTOS = 10
 MAX_PHOTO_SIZE = 10 * 1024 * 1024  # 10 MB
@@ -428,7 +425,7 @@ class MultipleFileInput(forms.ClearableFileInput):
 
 
 class MultipleImageField(forms.ImageField):
-    # So erlaubt Django mehrere Dateien in einem Feld (Beispiel aus der Django-Doku)
+    # so kann Django mehrere Dateien in einem Feld annehmen (aus der Django-Doku)
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("widget", MultipleFileInput(attrs={"class": "form-control", "accept": "image/*"}))
         super().__init__(*args, **kwargs)
@@ -451,7 +448,7 @@ def check_photos(photos):
     for photo in photos:
         if photo.size > MAX_PHOTO_SIZE:
             raise forms.ValidationError(_("%(name)s ist grösser als 10 MB.") % {"name": photo.name})
-    return [shrink(photo) for photo in photos]  # NEU: verkleinern, siehe images.py
+    return [shrink(photo) for photo in photos]  # Foto verkleinern, siehe images.py
 
 
 class PhotoForm(forms.Form):
@@ -462,12 +459,11 @@ class PhotoForm(forms.Form):
 
 
 
-# ---------- NEU: Bewerten (wie bei Tripadvisor) ----------
+# ---------- Bewerten (wie bei Tripadvisor) ----------
 
 
 
 def last_12_months():
-    # [("2026-10", "Oktober 2026"), ("2026-09", "September 2026"), ...]
     today = datetime.date.today()
     year, month = today.year, today.month
     months = []
@@ -521,7 +517,7 @@ class ReviewForm(forms.Form):
         return datetime.date(int(year), int(month), 1)
 
 
-# ---------- NEU: Melden und Fehler melden ----------
+# ---------- Melden und Fehler melden ----------
 
 class ReportForm(forms.ModelForm):
     # "report" = Melden (unangemessen, Spam, anderes), "error" = Fehler melden
@@ -548,7 +544,7 @@ class ReportForm(forms.ModelForm):
             self.fields["description"].required = True
             self.fields["description"].label = _("Was ist falsch? (z.B. Adresse, Öffnungszeiten, Preis)")
         elif kind == "hours":
-            # NEU: Öffnungszeiten vorschlagen. Geht als Meldung an den Admin, der sie prüft und einträgt.
+            # Öffnungszeiten vorschlagen, der Admin prüft das und trägt es ein
             del self.fields["reason"]
             self.fields["description"].required = True
             self.fields["description"].label = _("Öffnungszeiten")
@@ -565,13 +561,12 @@ class ReportForm(forms.ModelForm):
         return super().save(commit)
 
 
-# ---------- NEU: Über mich bearbeiten (nur Admin) ----------
+# ---------- «Über mich» bearbeiten (nur Admin) ----------
 
 class SiteInfoForm(forms.ModelForm):
     class Meta:
         model = SiteInfo
-        fields = ["photo", "name", "tagline", "intro", "text", "tagline_fr", "intro_fr", "text_fr",
-                  "email", "instagram", "other_link"]
+        fields = ["photo", "name", "tagline", "intro", "text", "tagline_fr", "intro_fr", "text_fr"]
         widgets = {
             "photo": forms.FileInput(attrs={"accept": "image/*"}),
             "text": forms.Textarea(attrs={"rows": 10}),
@@ -580,7 +575,6 @@ class SiteInfoForm(forms.ModelForm):
         help_texts = {
             "text": _("Leere Zeile = neuer Absatz."),
             "text_fr": _("Leere Zeile = neuer Absatz."),
-            "email": _("Erscheint auf der Kontaktseite. Leer lassen, wenn du sie nicht zeigen willst."),
         }
 
     def __init__(self, *args, **kwargs):
@@ -589,10 +583,10 @@ class SiteInfoForm(forms.ModelForm):
             field.widget.attrs.setdefault("class", "form-control")
 
 
-# ---------- NEU: Kontaktformular ----------
+# ---------- Kontaktformular ----------
 
 class ContactForm(forms.ModelForm):
-    # Unsichtbares Feld gegen Spam-Roboter: Menschen sehen es nicht, Roboter füllen es aus
+    # unsichtbares Feld gegen Spam-Bots: Menschen sehen es nicht, Bots füllen es aus
     website = forms.CharField(required=False, widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}))
 
     class Meta:
@@ -605,7 +599,7 @@ class ContactForm(forms.ModelForm):
             "message": _("Nachricht"),
         }
         help_texts = {
-            "email": _("Meine Antwort kommt per E-Mail an diese Adresse."),  # NEU
+            "email": _("Meine Antwort kommt per E-Mail an diese Adresse."),
         }
         widgets = {
             "message": forms.Textarea(attrs={"rows": 6}),

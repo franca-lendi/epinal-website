@@ -1,7 +1,7 @@
 """
-NEU: Zahl der Dinge, die du als Admin prüfen musst (für den Link «Prüfen» in der Navigation).
-Ein Context-Processor gibt jedem Template zusätzliche Variablen mit, ohne dass jede View sie einzeln übergeben muss.
-Eingetragen in config/settings.py unter TEMPLATES -> context_processors.
+Zählt, was der Admin noch prüfen muss (Zahl beim Link «Prüfen»).
+Ein Context Processor gibt jedem Template diese Variablen mit, dann muss nicht jede View das einzeln machen.
+(eingetragen in settings.py unter TEMPLATES)
 """
 from .models import Activity, Category, Notification, Report
 
@@ -9,7 +9,7 @@ from .models import Activity, Category, Notification, Report
 def moderation(request):
     user = getattr(request, "user", None)
     if not (user and user.is_staff):
-        return {}  # für alle anderen nichts abfragen
+        return {}  # alle anderen brauchen das nicht
     activities = Activity.objects.filter(status__in=["pending", "review"]).count()
     suggestions = Category.objects.filter(approved=False).count()
     reports = Report.objects.filter(status="open", activity__status="published").count()  # Fehler und Meldungen
@@ -17,7 +17,7 @@ def moderation(request):
 
 
 def notifications(request):
-    # NEU: Zahl der ungelesenen Mitteilungen für die Glocke in der Navigation
+    # Zahl der ungelesenen Mitteilungen bei der Glocke
     user = getattr(request, "user", None)
     if not (user and user.is_authenticated):
         return {}

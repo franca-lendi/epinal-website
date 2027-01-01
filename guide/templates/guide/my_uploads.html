@@ -4,11 +4,10 @@
 
 {% block title %}{% translate "Deine Uploads" %} · Épinal à la carte{% endblock %}
 
-{% block body_class %}section-green{% endblock %}  {# NEU: Deine Uploads sind grün (Farben oben in style.css) #}
+{% block body_class %}section-green{% endblock %}  {# Deine Uploads sind grün #}
 
 {% block content %}
 
-<!-- Kopfzeile -->
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
     <div>
         <h1 class="h2 mb-1">{% translate "Deine Uploads" %}</h1>
@@ -51,7 +50,6 @@
 </div>
 
 {% if view == 'table' and page.object_list %}
-    <!-- Tabellen-Ansicht -->
     <div class="table-responsive">
         <table class="table align-middle">
             <thead>
@@ -66,7 +64,7 @@
             <tbody>
             {% for activity in page %}
                 <tr>
-                    <td><a href="{% url 'activity_detail' activity.pk %}" class="fw-semibold text-decoration-none">{{ activity.display_title }}</a></td>
+                    <td><a href="{{ activity.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ activity.display_title }}</a></td>
                     <td>{% include "guide/_status_badge.html" %}</td>
                     <td class="d-none d-lg-table-cell">{{ activity.location.city }}</td>
                     <td class="d-none d-md-table-cell">{% for category in activity.categories.all %}{{ category.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
@@ -90,7 +88,6 @@
     {% include "guide/_activity_map.html" with show_status=True %}
 
 {% else %}
-    <!-- Kachel-Ansicht -->
     <div class="row g-4">
 
         <!-- Immer als erste Karte: neue Aktivität hinzufügen (auch bei den Entwürfen) -->
@@ -125,7 +122,7 @@
                             <i class="bi bi-three-dots"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="{% url 'activity_detail' activity.pk %}">{% translate "Ansehen" %}</a></li>
+                            <li><a class="dropdown-item" href="{{ activity.get_absolute_url }}">{% translate "Ansehen" %}</a></li>
                             <li><a class="dropdown-item" href="{% url 'edit_activity' activity.pk %}">{% translate "Bearbeiten" %}</a></li>
                         </ul>
                     </div>
@@ -134,7 +131,7 @@
                 <div class="card-body">
                     {% include "guide/_status_badge.html" %}
                     <h5 class="card-title mt-2 mb-2">
-                        <a href="{% url 'activity_detail' activity.pk %}" class="text-reset text-decoration-none">{{ activity.display_title }}</a>
+                        <a href="{{ activity.get_absolute_url }}" class="text-reset text-decoration-none">{{ activity.display_title }}</a>
                     </h5>
                     <p class="small text-muted mb-1"><i class="bi bi-geo-alt me-1"></i>{{ activity.location.city }}</p>
                     <p class="small text-muted mb-2"><i class="bi bi-tag me-1"></i>{% for category in activity.categories.all %}{{ category.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
@@ -201,7 +198,7 @@
 </div>
 
 {% if new_notifications %}
-<!-- NEU: Pop-up mit neuen Mitteilungen (z.B. freigegeben oder zurückgeschickt) -->
+<!-- Pop-up mit neuen Mitteilungen -->
 <div class="modal fade" id="newsModal" tabindex="-1" aria-labelledby="newsModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -229,7 +226,6 @@
 
 {% block scripts %}
 <script>
-// NEU: Mitteilungen gleich beim Öffnen der Seite zeigen
 const newsModal = document.getElementById("newsModal");
 if (newsModal) bootstrap.Modal.getOrCreateInstance(newsModal).show();
 

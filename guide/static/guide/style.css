@@ -1,28 +1,23 @@
-/* =====================================================================
-   Épinal Guide: Gestaltung der ganzen Website
-   Bootstrap macht das Grundgerüst (Raster, Knöpfe, Formulare).
-   Diese Datei ändert nur Farben, Schriften und unsere eigenen Bausteine.
-   Reihenfolge: Farben, Schriften, Kopf, Knöpfe, Formulare, Karten,
-   Filter, Kartenansicht, Detailseite, Fotos, Bewerten, Hinzufügen,
-   Uploads, Prüfen und Mitteilungen, Profil, Über mich und Kontakt, Footer.
-   ===================================================================== */
+/*    Épinal à la carte: Design der ganzen Website
+   Bootstrap macht das Grundgerüst (Raster, Knöpfe, Formulare),
+   hier werden nur Farben, Schriften und unsere eigenen Sachen geändert. */
 
 
 /* ===================== 1. Farben ===================== */
-/* NEU: drei Farbwelten, eine pro Bereich der Website:
-     Blau = Aktivitäten (und alle übrigen Seiten wie Profil, Über mich, Kontakt)
+/* drei Farben, eine pro Bereich:
+     Blau = Aktivitäten (und alle anderen Seiten wie Profil, Über mich, Kontakt)
      Rot  = Favoriten
-     Grün = Deine Uploads (auch Aktivität hinzufügen und bearbeiten)
-   Alle Seiten sind gleich aufgebaut, nur die Farbe wechselt.
-   Zuerst kommen die Farbtöne. Darunter bekommt jede Farbwelt die gleichen «Rollen» (--main, --page ...).
-   Der Rest dieser Datei benutzt nur die Rollen. Für einen anderen Farbton reicht es darum, hier einen Wert zu ändern. */
+     Grün = Deine Uploads (auch hinzufügen und bearbeiten)
+   Die Seiten sind alle gleich aufgebaut, nur die Farbe ändert. Zuerst kommen die Farbtöne,
+   dann bekommt jede Farbwelt die gleichen Rollen (--main, --page ...).
+   Will man eine Farbe ändern, muss man also nur hier einen Wert ändern. */
 :root {
     /* Blau */
-    --blue-dark: #263A4D;     /* Titel, Schrift auf hellblauen Knöpfen */
-    --blue-mid: #4F78A0;      /* kräftig: gewählte Knöpfe, Symbole */
+    --blue-dark: #263A4D;
+    --blue-mid: #4F78A0;
     --blue-light: #91ADC9;    /* nur als Fläche oder Rand, nie als Schrift */
-    --blue-pale: #DCE6F0;     /* helle Fläche: Hauptknöpfe */
-    --blue-page: #F2F5F9;     /* Hintergrund der Seite */
+    --blue-pale: #DCE6F0;
+    --blue-page: #F2F5F9;
     /* Rot (wie das Logo und das Herz) */
     --red-dark: #7E2437;
     --red: #A33148;
@@ -37,8 +32,8 @@
     --green-page: #F1F6F2;
 
     /* Neutral, auf allen Seiten gleich */
-    --dark: #3A3537;          /* Anthrazit: Titel der Kacheln, Schrift auf Nebenknöpfen */
-    --grey: #CFCFCF;          /* Rand der Nebenknöpfe */
+    --dark: #1a1a1a;
+    --grey: #CFCFCF;
     --grey-tint: #F1F1F1;     /* sehr hellgrau: Fläche beim Darüberfahren, kein Foto */
     --line: #E5E5E5;          /* Linien und Rand der Karten */
     --text: #1a1a1a;
@@ -47,8 +42,8 @@
     /* Bootstrap auf unsere Farben umstellen */
     --bs-body-bg: #FFFFFF;
     --bs-body-color: var(--text);
-    --bs-link-color: #3A3537;
-    --bs-link-color-rgb: 58, 53, 55;
+    --bs-link-color: #1a1a1a;
+    --bs-link-color-rgb: 26, 26, 26;
 
     /* Schriften (von Google Fonts, in base.html geladen) */
     --font-title: 'Fraunces', Georgia, serif;
@@ -59,16 +54,16 @@
 
 /* Die Rollen. Ohne besondere Klasse ist eine Seite blau. */
 body {
-    --main: var(--blue-mid);            /* kräftige Farbe: gewählte Knöpfe, Symbole */
-    --main-hover: var(--blue-dark);     /* dunkler Ton: beim Darüberfahren, Schrift auf hellen Knöpfen */
+    --main: var(--blue-mid);
+    --main-hover: var(--blue-dark);
     --main-pale: var(--blue-pale);      /* helle Fläche: Hauptknöpfe wie «Anwenden» */
     --main-pale-hover: #C8D6E4;
-    --main-rgb: 79, 120, 160;           /* --main als Zahlen (für durchsichtige Schatten) */
-    --page: var(--blue-page);           /* Hintergrund der Seite */
+    --main-rgb: 79, 120, 160;
+    --page: var(--blue-page);
     --page-strong: #E3EAF2;             /* etwas kräftiger: «Über mich» und «Kontakt» */
-    --box-line: #C9D6E4;                /* Rand der weissen Kästen */
-    --soft-text: #4A5868;               /* Nebentext (gut lesbar auf dem Hintergrund) */
-    --title: var(--blue-dark);          /* grosse Titel */
+    --box-line: #C9D6E4;
+    --soft-text: #4A5868;
+    --title: var(--blue-dark);
 
     /* Bootstrap übernimmt die Farbe der Seite */
     --bs-primary: var(--main);
@@ -88,7 +83,6 @@ body.section-red {
     --soft-text: #6B4E55;
     --title: var(--red-dark);
 }
-/* Deine Uploads, Aktivität hinzufügen und bearbeiten: grün */
 body.section-green {
     --main: var(--green-mid);
     --main-hover: var(--green-dark);
@@ -98,7 +92,7 @@ body.section-green {
     --page: var(--green-page);
     --box-line: var(--green-light);
     --soft-text: #4A5C50;
-    --title: var(--green-dark);
+    --title: var(--dark);
 }
 
 /* base.html gibt jedem <body> die Klasse colored-page */
@@ -109,7 +103,6 @@ body.about-page, body.contact-page { background: var(--page-strong); }
 
 
 /* ===================== 2. Schriften ===================== */
-/* Titel: Fraunces, Dicke 600 */
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6,
 .logo, .detail-title, .review-question,
@@ -121,16 +114,15 @@ h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6,
 .detail-title, .review-question, .about-intro { color: var(--dark); }
 
-/* Knöpfe und Hervorhebungen: Figtree, Dicke 700 */
 button, .btn, .login-btn, .language-button, .main-nav a, .pill,
 strong, b, .badge {
     font-weight: 700;
 }
 .btn { --bs-btn-font-weight: 700; }
 /* Bootstrap setzt diese mit !important, darum hier auch */
-.fw-semibold, .fw-bold, .fw-bolder { font-weight: 700 !important; }
+.fw-semibold, .fw-bold { font-weight: 700 !important; }
 
-.stars { color: #f5a623; letter-spacing: 1px; }   /* Sterne gelb */
+.stars { color: #f5a623; letter-spacing: 1px; }
 
 
 /* ===================== 3. Kopf: Logo und Navigation ===================== */
@@ -138,16 +130,15 @@ strong, b, .badge {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
+    grid-template-areas: "tagline logo links";
     padding: 1.5rem 2rem;
     background: #FFFFFF;
 }
-/* NEU: Slogan im Rot des Logos und fett (vorher grau). Gross: links wie bisher, Handy: unter dem Logo */
+/* Slogan rot wie das Logo und fett. am Computer links, auf dem Handy unter dem Logo */
 .tagline { grid-area: tagline; color: var(--red); font-size: 1.1rem; font-weight: 700; line-height: 1.35; margin: 0 0 0 2.5rem; text-align: left; }
-.logo { font-size: 1.8rem; color: var(--main); text-decoration: none; }
+.logo { grid-area: logo; justify-self: center; font-size: 1.8rem; color: var(--main); text-decoration: none; }
 .logo img { display: block; height: 128px; width: auto; }   /* Logo als Bild, Breite passt sich an */
 .top-links { grid-area: links; display: flex; gap: 1.5rem; justify-content: flex-end; }
-.top-bar { grid-template-areas: "tagline logo links"; }
-.logo { grid-area: logo; justify-self: center; }
 .top-links a { color: var(--text); text-decoration: none; }
 
 /* Navigation klebt beim Scrollen oben */
@@ -163,8 +154,7 @@ strong, b, .badge {
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
 }
-.nav-left, .nav-right { display: flex; align-items: center; gap: 1.8rem; white-space: nowrap; }
-.nav-left { overflow-x: auto; }
+.nav-right { display: flex; align-items: center; gap: 1.8rem; white-space: nowrap; flex: 0 0 auto; margin-left: 1.5rem; }
 .main-nav a {
     padding: 1rem 0;
     color: var(--text);
@@ -173,10 +163,9 @@ strong, b, .badge {
 }
 .main-nav a:hover { color: var(--main); }
 .main-nav .dropdown-item { padding: 0.5rem 1rem; border-bottom: none; }
-.main-nav .nav-heart { color: var(--red); }                      /* Herz bei Favoriten */
+.main-nav .nav-heart { color: var(--red); }
 .nav-count { background: var(--main-pale); color: var(--main-hover); }   /* Zahl: neue Mitteilungen, zu prüfen */
 
-/* Anmelden */
 .login-btn {
     padding: 0.4rem 0.9rem;
     border: 1px solid var(--grey);
@@ -187,7 +176,6 @@ strong, b, .badge {
 }
 .login-btn:hover { background: var(--grey-tint); color: var(--dark); border-color: var(--dark); }
 
-/* Sprache wechseln (DE / FR) */
 .language-button { background: none; border: none; cursor: pointer; color: var(--text); -webkit-appearance: none; appearance: none; }
 .language-switch { display: flex; align-items: center; gap: 0.35rem; margin: 0; }
 .language-switch .language-button { padding: 0; opacity: 0.5; }
@@ -195,12 +183,12 @@ strong, b, .badge {
 .language-switch .language-button:hover { opacity: 1; }
 
 @media (max-width: 768px) {
-    /* NEU: auf dem Handy untereinander: Name, Slogan, Über mich und Kontakt (vorher ausgeblendet) */
+    /* auf dem Handy alles untereinander */
     .top-bar { grid-template-columns: 1fr; grid-template-areas: "logo" "tagline" "links"; text-align: center; gap: 0.35rem; padding: 1rem; }
     .logo { order: 1; font-size: 1.6rem; }
     .logo img { height: 100px; margin: 0 auto; }
     .tagline { order: 2; font-size: 0.95rem; text-align: center; margin: 0; }
-    .tagline br { display: none; }   /* Slogan auf einer Zeile */
+    .tagline br { display: none; }
     .top-links { order: 3; justify-content: center; font-size: 0.9rem; }
 }
 
@@ -209,9 +197,8 @@ main { max-width: 1400px; margin: 0 auto; padding: 3rem; }
 
 
 /* ===================== 4. Knöpfe ===================== */
-/* alle Knöpfe rund */
 .btn, .btn-lg, .btn-sm,
-.input-group-lg > .btn, .btn-group-sm > .btn, .btn-group-lg > .btn {
+.input-group-lg > .btn, .btn-group-sm > .btn {
     --bs-btn-border-radius: 999px;
 }
 
@@ -245,7 +232,7 @@ main { max-width: 1400px; margin: 0 auto; padding: 3rem; }
     --bs-btn-focus-shadow-rgb: var(--main-rgb);
 }
 
-/* Nebenknöpfe (Filter, Abbrechen, Mehr erfahren ...): weiss, grauer Rand, anthrazit Schrift */
+/* Nebenknöpfe (Filter, Abbrechen, Mehr erfahren ...): weiss, grauer Rand, schwarze Schrift */
 .btn-outline-primary,
 .btn-outline-secondary {
     --bs-btn-color: var(--dark);
@@ -257,7 +244,7 @@ main { max-width: 1400px; margin: 0 auto; padding: 3rem; }
     --bs-btn-active-color: var(--dark);
     --bs-btn-active-bg: var(--grey-tint);
     --bs-btn-active-border-color: var(--dark);
-    --bs-btn-focus-shadow-rgb: 58, 53, 55;
+    --bs-btn-focus-shadow-rgb: 26, 26, 26;
 }
 .btn-outline-secondary {
     --bs-btn-disabled-color: var(--grey);
@@ -340,7 +327,7 @@ main { max-width: 1400px; margin: 0 auto; padding: 3rem; }
 .form-select:focus,
 .form-check-input:focus {
     border-color: var(--dark);
-    box-shadow: 0 0 0 0.2rem rgba(58, 53, 55, 0.12);
+    box-shadow: 0 0 0 0.2rem rgba(26, 26, 26, 0.12);
 }
 .form-check-input:checked { background-color: var(--main); border-color: var(--main); }
 .form-range::-webkit-slider-thumb { background-color: var(--main); }
@@ -363,7 +350,7 @@ main { max-width: 1400px; margin: 0 auto; padding: 3rem; }
 }
 .card-footer { background: transparent; }
 .table { --bs-table-bg: transparent; }
-/* NEU: Aufklapplisten und Seitenzahlen in der Farbe der Seite statt Bootstrap-Blau */
+/* Aufklapplisten und Seitenzahlen in der Seitenfarbe statt Bootstrap-Blau */
 .dropdown-menu { --bs-dropdown-link-active-bg: var(--main); }
 .pagination {
     --bs-pagination-color: var(--dark);
@@ -391,7 +378,7 @@ main { max-width: 1400px; margin: 0 auto; padding: 3rem; }
 .map-list-item.active { border-color: var(--main); }
 
 .card-img-wrapper { position: relative; }
-/* NEU: Verhältnis 2:1 statt fester Höhe, so stimmt der Ausschnitt bei jeder Fensterbreite (gleich wie .cover-frame) */
+/* Verhältnis 2:1 statt fixer Höhe, so stimmt der Ausschnitt bei jeder Fenstergrösse */
 .card-img-wrapper img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
 .card-img-wrapper .img-placeholder { height: auto; aspect-ratio: 2 / 1; }
 .card-menu { position: absolute; top: 10px; right: 10px; z-index: 2; }   /* «...» auf der Upload-Karte */
@@ -408,7 +395,7 @@ main { max-width: 1400px; margin: 0 auto; padding: 3rem; }
 }
 
 /* Kategorie-Etiketten */
-.cat-badge { background: var(--red-pale); color: var(--red-dark); font-weight: 700; }   /* NEU: hellrot wie das Logo (vorher hellgrün) */
+.cat-badge { background: var(--red-pale); color: var(--red-dark); font-weight: 700; }   /* hellrot wie das Logo */
 
 /* Herz: rund auf dem Foto, rot wenn gespeichert */
 .fav-btn {
@@ -733,7 +720,6 @@ main { max-width: 1400px; margin: 0 auto; padding: 3rem; }
 #addForm .form-label { font-weight: 700; font-size: 1.05rem; }
 #addForm .form-label .text-muted { font-weight: 400; font-size: 0.85rem; }
 
-/* Adresse mit Vorschlägen und kleiner Karte */
 .address-suggestions {
     position: absolute;
     top: 100%;
@@ -947,7 +933,6 @@ a.profile-stat:hover { border-color: var(--main); }
 .about-name { font-size: 1.8rem; }
 .about-intro { font-size: 2rem; margin-bottom: 1rem; }
 .about-text { font-size: 1.1rem; line-height: 1.7; }
-.about-social { color: var(--main); }
 
 .about-stat {
     display: flex;
@@ -996,17 +981,14 @@ a.profile-stat:hover { border-color: var(--main); }
     color: var(--muted);
 }
 
-/* NEU: Hinweis über den Routen-Knöpfen, dass Google Maps aufgeht */
+/* Hinweis, dass die Routen-Knöpfe Google Maps öffnen */
 .maps-label { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
 .maps-label i { color: var(--main); }
 
 
-/* ===================== NEU: grosse Knöpfe in der Navigation, Menü bei wenig Platz ===================== */
-.nav-left { min-width: 0; flex: 1 1 auto; }
-.nav-right { flex: 0 0 auto; margin-left: 1.5rem; }
+/* ===================== grosse Knöpfe in der Navigation, Menü bei wenig Platz ===================== */
 .nav-menu { display: none; }
-/* NEU: «Menü» als Farbfeld wie die drei Knöpfe, in der Farbe der Seite (blau, rot oder grün).
-   So sieht man es besser und erkennt auch auf dem Handy, in welchem Bereich man ist. */
+/* «Menü» in der Seitenfarbe, dann sieht man es besser und weiss auch am Handy wo man ist */
 .nav-menu-btn {
     display: flex;
     align-items: center;
@@ -1028,7 +1010,7 @@ a.profile-stat:hover { border-color: var(--main); }
 .main-nav.is-compact .nav-menu { display: block; }  /* ... und das Menü zeigen */
 .main-nav.is-compact .nav-left { overflow: visible; }   /* sonst wird das aufgeklappte Menü abgeschnitten */
 
-/* ===================== NEU: Filter-Knopf links der Suchleiste ===================== */
+/* ===================== Filter-Knopf links von der Suche ===================== */
 .filter-toggle {
     display: flex;
     align-items: center;
@@ -1052,21 +1034,22 @@ a.profile-stat:hover { border-color: var(--main); }
 }
 
 
-/* ===================== NEU: drei farbige Knöpfe in der Navigation ===================== */
+/* ===================== drei farbige Knöpfe in der Navigation ===================== */
 /* Aktivitäten blau, Favoriten rot, Deine Uploads grün, auf jeder Seite gleich.
-   Eckige Farbfelder, so hoch wie der ganze Balken (kein weisser Rand oben und unten).
-   Hell = nicht gewählt. Kräftig mit weisser Schrift = auf dieser Seite bin ich gerade.
-   Jeder Knopf bekommt über seine Klasse (nav-blue ...) vier Werte, die Regeln darunter sind für alle gleich. */
+   Eckige Farbfelder so hoch wie der Balken. Hell = nicht gewählt, kräftig = da bin ich gerade.
+   Jeder Knopf bekommt über seine Klasse (nav-blue ...) vier Werte, der Rest ist für alle gleich. */
 .nav-blue  { --tab: var(--blue-mid);  --tab-dark: var(--blue-dark);  --tab-pale: var(--blue-pale);  --tab-pale-hover: #C8D6E4; }
 .nav-red   { --tab: var(--red);       --tab-dark: var(--red-dark);   --tab-pale: var(--red-pale);   --tab-pale-hover: var(--red-light); }
-.nav-green { --tab: var(--green-mid); --tab-dark: var(--green-dark); --tab-pale: var(--green-pale); --tab-pale-hover: var(--green-light); }
+.nav-green { --tab: var(--green-mid); --tab-dark: var(--dark);       --tab-pale: var(--green-pale); --tab-pale-hover: var(--green-light); }
 .nav-grey  { --tab: var(--dark);      --tab-dark: var(--dark);       --tab-pale: var(--grey-tint);  --tab-pale-hover: #E4E4E4; }   /* «Prüfen» (nur Admin) */
 
 .main-nav { --tab-corner: 6px; }   /* Ecken der Aufklapplisten, 0 = ganz eckig */
-/* Raster statt Flexbox: mit gleich grossen Spalten (1fr) sind alle Farbfelder genau gleich breit, so breit wie das breiteste.
-   gap 0 = sie stossen direkt aneinander, ohne weissen Spalt. flex 0 0 auto = nicht breiter und nicht schmaler als nötig
-   (bei zu wenig Platz kommt stattdessen das Menü, siehe Skript in base.html). */
-.nav-left { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; align-items: stretch; flex: 0 0 auto; }
+/* Grid mit 1fr Spalten, so sind alle Felder genau gleich breit (so breit wie das breiteste).
+   gap 0 = ohne weissen Spalt. Wenn kein Platz ist, kommt das Menü (Skript in base.html). */
+.nav-left {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; align-items: stretch;
+    flex: 0 0 auto; min-width: 0; overflow-x: auto; white-space: nowrap;
+}
 .main-nav .nav-tab {
     display: inline-flex;
     align-items: center;
@@ -1133,3 +1116,25 @@ a.profile-stat:hover { border-color: var(--main); }
 .nav-menu .dropdown-item.nav-sub-item:hover,
 .nav-menu .dropdown-item.nav-sub-item:focus { background: var(--blue-pale); color: var(--blue-dark); }
 #menuCats { margin-bottom: 0.3rem; }
+
+
+/* ===================== Hinweis «An dieser Adresse gibt es schon» ===================== */
+/* beim Hinzufügen unter der Adresse, gelb damit man es sieht (die Seite ist ja grün) */
+.same-place-hint {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border: 2px solid #E0A100;
+    border-radius: 12px;
+    background: #FFF4D6;
+    color: #4A3600;
+}
+.same-place-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.6rem; }
+.same-place-title i { color: #B37E00; }
+.same-place-list { margin-bottom: 0.75rem; }
+.same-place-list li { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+.same-place-list img { flex: none; width: 64px; height: 48px; object-fit: cover; border-radius: 8px; }
+.same-place-list a { color: #4A3600; font-weight: 700; font-size: 1.05rem; text-decoration: underline; text-underline-offset: 3px; }
+.same-place-list a:hover { color: #000000; }
+/* das Gleiche klein auf der Seite «Prüfen» */
+.same-place-note { color: #7A5600; font-weight: 700; }
+.same-place-note a { color: #4A3600; }

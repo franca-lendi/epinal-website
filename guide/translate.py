@@ -1,6 +1,6 @@
-# NEU: Beschreibungen und Bewertungen automatisch übersetzen (DeepL).
-# Jeder Text wird einmal beim Speichern übersetzt und gespeichert, nicht bei jedem Seitenaufruf.
-# Ohne Schlüssel (DEEPL_API_KEY in .env) passiert nichts, die Website zeigt dann einfach das Original.
+# Beschreibungen und Bewertungen automatisch übersetzen mit DeepL
+# jeder Text wird nur einmal beim Speichern übersetzt, nicht bei jedem Aufruf
+# ohne Schlüssel (DEEPL_API_KEY in .env) passiert nichts, dann sieht man das Original
 import json
 import logging
 import urllib.request
@@ -26,8 +26,8 @@ def deepl_request(texts, target):
 
 
 def translate_fields(obj, fields):
-    # fields = [("description", "description_tr"), ...]. Erkennt die Sprache selbst:
-    # deutsch geschrieben -> französisch übersetzen, französisch geschrieben -> deutsch übersetzen.
+    # fields = [("description", "description_tr"), ...]. die Sprache wird selber erkannt:
+    # deutsch -> französisch, französisch -> deutsch
     if not settings.DEEPL_API_KEY:
         return False
     filled = [(source, target) for source, target in fields if getattr(obj, source)]
