@@ -16,25 +16,15 @@
         </div>
     {% endif %}
 
-    <div class="row g-5 align-items-start">
-
-        <div class="col-md-4 text-center">
-            {% if info.photo %}
-                <img src="{{ info.photo.url }}" alt="{% if info.name %}{% blocktranslate with name=info.name %}Foto von {{ name }}{% endblocktranslate %}{% else %}{% translate "Foto von mir" %}{% endif %}" class="about-photo">
-            {% else %}
-                <div class="about-photo about-photo-empty"><i class="bi bi-person"></i></div>
-            {% endif %}
-
-            {% if info.name %}
-                <h1 class="about-name mt-3 mb-1">{{ info.name }}</h1>
-            {% elif user.is_staff %}
-                <p class="text-muted mt-3 mb-1">{% translate "Noch kein Name. Klick oben auf «Bearbeiten»." %}</p>
-            {% endif %}
-            {% if info.display_tagline %}<p class="text-muted">{{ info.display_tagline }}</p>{% endif %}
-
-        </div>
+    <div class="row justify-content-center">
 
         <div class="col-md-8">
+            {% if info.name %}
+                <h1 class="about-name mb-1">{{ info.name }}</h1>
+            {% elif user.is_staff %}
+                <p class="text-muted mb-1">{% translate "Noch kein Name. Klick oben auf «Bearbeiten»." %}</p>
+            {% endif %}
+            {% if info.display_tagline %}<p class="text-muted">{{ info.display_tagline }}</p>{% endif %}
             {% if info.display_intro %}<h2 class="about-intro">{{ info.display_intro }}</h2>{% endif %}
             <div class="about-text">{{ info.display_text|linebreaks }}</div>
 
